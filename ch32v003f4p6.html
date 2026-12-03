@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>激安マイコン/CH32V003 / V006 / V305について</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --ink:#e6e8eb; --sub:#9aa3af;
+    --acc:#4ea1ff; --acc2:#22c55e; --line:#2a2f3a; --warn:#fbbf24;
+    --pa:#f472b6; --pc:#60a5fa; --pd:#34d399; --pwr:#f87171; --sys:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:dark}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans JP",sans-serif;
+    line-height:1.7;padding:0 0 64px}
+  header{background:linear-gradient(135deg,#1b2330,#0f1115);padding:40px 24px 28px;border-bottom:1px solid var(--line)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
+  h1 small{color:var(--acc);font-size:15px;font-weight:500}
+  .tagline{color:var(--sub);margin:0}
+  h2{margin:36px 0 12px;font-size:20px;border-left:4px solid var(--acc);padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .k{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .card .v{font-size:20px;font-weight:700;margin-top:2px}
+  .card .v small{font-size:13px;color:var(--sub);font-weight:400}
+  .tw{overflow-x:auto;margin-top:12px;border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#212633;color:var(--sub);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  tr:last-child td{border-bottom:none}
+  td.pin{font-weight:700;text-align:center;color:var(--sub);width:42px}
+  code{background:#222733;padding:2px 6px;border-radius:5px;font-size:13px;color:#cbd5e1}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0f1115}
+  .b-pa{background:var(--pa)} .b-pc{background:var(--pc)} .b-pd{background:var(--pd)}
+  .b-pwr{background:var(--pwr)} .b-sys{background:var(--sys)}
+  .fn{color:var(--sub);font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  ul{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  .star{color:var(--warn);font-weight:700;margin-right:3px}
+  .note{background:#1c1a10;border:1px solid #5a4a17;border-left:4px solid var(--warn);
+    border-radius:8px;padding:12px 16px;margin-top:14px}
+  .note b{color:var(--warn)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .two>*{min-width:0}
+  @media(max-width:680px){.two{grid-template-columns:1fr}}
+  .pill{display:inline-block;background:#212633;border:1px solid var(--line);border-radius:999px;
+    padding:3px 11px;margin:3px 4px 0 0;font-size:13px}
+  a{color:var(--acc)}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:40px}
+  .legend span{margin-right:12px;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>激安マイコン/CH32V003 / V006 / V305について <small>WCH 32-bit RISC-V MCU</small></h1>
+    <p class="tagline">入門 <b>V003</b>（16KB/2KB）・強化版 <b>V006</b>（62KB/8KB/12bit ADC）・高機能 <b>V305</b>（144MHz/USB-HS）の仕様と違い</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>3機種 早見比較</h2>
+  <div class="tw"><table>
+    <thead><tr><th>項目</th><th>CH32V003F4P6 <span class="badge b-pd">入門</span></th><th>CH32V006F8P6 <span class="badge b-pa">強化版</span></th><th>CH32V305FBP6 <span class="badge b-pc">高機能</span></th></tr></thead>
+    <tbody>
+      <tr><td>コア</td><td>QingKe V2A / <b>RV32EC</b></td><td><span class="star">★</span>QingKe V2C / <b>RV32EmC</b>（乗算命令追加）</td><td>QingKe V4F / <b>RV32IMACF</b></td></tr>
+      <tr><td>FPU（浮動小数点）</td><td>なし</td><td>なし</td><td><b>あり</b>（単精度ハードウェア）</td></tr>
+      <tr><td>最大クロック</td><td>48 MHz</td><td>48 MHz</td><td><b>144 MHz</b></td></tr>
+      <tr><td>Flash</td><td>16 KB</td><td><span class="star">★</span><b>62 KB</b>（約4倍）</td><td><b>128 KB</b></td></tr>
+      <tr><td>SRAM</td><td>2 KB</td><td><span class="star">★</span><b>8 KB</b>（4倍）</td><td><b>32 KB</b></td></tr>
+      <tr><td>電源電圧</td><td><b>2.7–5.5V</b>（5V直結可）</td><td><span class="star">★</span><b>2.0–5.5V</b>（低電圧側に拡張・5V直結可）</td><td>約3.3V（≈2.5–3.6V・<b>レギュレータ必須</b>）</td></tr>
+      <tr><td>パッケージ</td><td>TSSOP-20</td><td><span class="star">★</span>TSSOP-20 / QFN-20 / QSOP-24 / QFN-32</td><td>TSSOP-20</td></tr>
+      <tr><td>ピン配置</td><td>—</td><td><b>V003F4P6と同一</b>（TSSOP-20。4番ピンはPD7/PA4共用）</td><td>V003とは<b>別配置</b></td></tr>
+      <tr><td>GPIO（最大）</td><td>18</td><td><span class="star">★</span>18（TSSOP20）〜<b>31</b>（QFN32）</td><td>TSSOP20のため限定的</td></tr>
+      <tr><td>ADC</td><td>10 bit（外部8ch＋内部2ch）</td><td><span class="star">★</span><b>12 bit</b>（3Msps・外部8ch＋内部2ch）</td><td><b>12 bit</b></td></tr>
+      <tr><td>DAC</td><td>なし</td><td>なし</td><td><b>あり</b>（12bit）</td></tr>
+      <tr><td>OPA（オペアンプ）</td><td>あり ×1</td><td><span class="star">★</span>あり ×1（高速モード・P側3ch巡回）</td><td>—</td></tr>
+      <tr><td>PGA（可変ゲイン増幅）</td><td>なし</td><td><span class="star">★</span><b>あり</b>（ゲインをソフトで選択）</td><td>—</td></tr>
+      <tr><td>CMP（コンパレータ）</td><td>OPAを比較器として兼用</td><td><span class="star">★</span><b>あり</b></td><td>—</td></tr>
+      <tr><td>タッチキー</td><td>なし</td><td><span class="star">★</span><b>8ch</b></td><td>—</td></tr>
+      <tr><td>USB</td><td>なし</td><td>なし</td><td><b>USB2.0 High-Speed 480Mbps</b>（PHY内蔵）<span class="fn">※</span></td></tr>
+      <tr><td>CAN</td><td>なし</td><td>なし</td><td><b>あり</b>（2.0B / 1Mbps）</td></tr>
+      <tr><td>主な通信IF</td><td>USART×1 / I²C×1 / SPI×1</td><td><span class="star">★</span><b>USART×2</b>（LIN）/ I²C×1 / SPI×1</td><td>USART/UART 複数 / I²C×2 / SPI複数 / CAN</td></tr>
+      <tr><td>タイマ</td><td>高度制御16bit×1（相補PWM/デッドタイム）・汎用16bit×1・WDG×2・SysTick 32bit</td><td><span class="star">★</span>高度制御16bit×1（相補PWM/デッドタイム/ブレーキ）・汎用16bit×1（エンコーダ入力）・<b>簡易16bit×1</b>・WDG×2・SysTick 32bit</td><td>—</td></tr>
+      <tr><td>DMA</td><td>7ch</td><td><span class="star">★</span>7ch（リングバッファ対応）</td><td>—</td></tr>
+      <tr><td>クロック</td><td>内蔵24MHz RC→PLLで48MHz / 内蔵128kHz RC / 外部水晶 4〜25MHz（<b>水晶不要</b>）</td><td>内蔵24MHz RC→PLLで48MHz / 内蔵128kHz RC / 外部 3〜25MHz（<b>水晶不要</b>）・<span class="star">★</span>クロック監視(SCM)</td><td>—</td></tr>
+      <tr><td>Run電流 @48MHz</td><td>6.3 mA（3.3V）</td><td><span class="star">★</span><b>3.7 mA</b></td><td>—</td></tr>
+      <tr><td>Standby電流</td><td>9.0 µA（3.3V）</td><td>10.2 µA（3.3V）</td><td>—</td></tr>
+      <tr><td>動作温度</td><td>-40〜85℃</td><td><span class="star">★</span>-40〜85℃（105℃版あり）</td><td>—</td></tr>
+      <tr><td>デバッグ</td><td>1線式 SDI（PD1）</td><td>1線式 SDI（PD1・V003と同じ）<br><span class="fn">2線式はQSOP-24/QFN-32版のみ</span></td><td>2線式 SDI（SWDIO+SWCLK）</td></tr>
+      <tr><td>書き込み機</td><td>WCH-LinkE</td><td>WCH-LinkE</td><td>WCH-LinkE（共通）</td></tr>
+      <tr><td>参考価格帯</td><td>〜数十円（超安価）</td><td>低価格帯</td><td>〜数百円（中位）</td></tr>
+      <tr><td>想定用途</td><td>学習・Lチカ・小規模制御</td><td>センサ・タッチUI・小型表示・2系統通信</td><td>USB機器・通信(CAN)・演算/DSP的処理</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><span class="star">★</span> = V003から<b>V006で追加・強化</b>された項目。V006は「V003のメモリ不足・ADC精度・USART1本」という弱点をほぼ解消した上位版（SRAM 8KBでOLEDのフレームバッファ128×64=1KBも余裕）。ただしUSBは引き続き非搭載。消費電流は Typ. 値（V006はデータシートの測定条件を参照）。</div>
+  <div class="note"><b>※注意</b>：TSSOP-20はピン数が少ないため、V305の全ペリフェラル（USB-HS含む）が同時に外部へ出るわけではありません。実際に外部利用できる機能はデータシートのピン定義表で要確認。電圧範囲・価格は目安です（正確値は <a href="https://www.lcsc.com/product-detail/C5123443.html">公式データシート</a> 参照）。</div>
+
+  <h2>型番ラインナップ（V003系 / V006系）</h2>
+  <div class="tw"><table>
+    <thead><tr><th>型番</th><th>Flash / SRAM</th><th>GPIO</th><th>パッケージ</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4" style="color:var(--muted,#9aa3b2);font-size:12px">CH32V003系（データシート V1.3）</td></tr>
+      <tr><td><b>CH32V003F4P6</b>（本機）</td><td>16K / 2K</td><td>18</td><td>TSSOP-20</td></tr>
+      <tr><td>CH32V003F4U6</td><td>16K / 2K</td><td>18</td><td>QFN-20</td></tr>
+      <tr><td>CH32V003A4M6</td><td>16K / 2K</td><td>14</td><td>SOP-16</td></tr>
+      <tr><td>CH32V003J4M6</td><td>16K / 2K</td><td>6</td><td>SOP-8</td></tr>
+      <tr><td colspan="4" style="color:var(--muted,#9aa3b2);font-size:12px">CH32V006系（データシート V1.8）</td></tr>
+      <tr><td><b>CH32V006F8P6</b></td><td>62K / 8K</td><td>18</td><td>TSSOP-20（V003F4P6と同形状・同ピン配置）</td></tr>
+      <tr><td>CH32V006F8U6</td><td>62K / 8K</td><td>18</td><td>QFN-20</td></tr>
+      <tr><td>CH32V006E8R6</td><td>62K / 8K</td><td>22</td><td>QSOP-24</td></tr>
+      <tr><td>CH32V006K8U6</td><td>62K / 8K</td><td>31</td><td>QFN-32</td></tr>
+      <tr><td>CH32V006F4U6</td><td>16K / 4K</td><td>18</td><td>QFN-20（OPA巡回なし）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">型番末尾 <b>6</b> = -40〜85℃、<b>7</b> = -40〜105℃版あり（例：F8P7）。兄弟機 <b>CH32V005</b> は 32K/6K でタッチキー・簡易タイマ無し。<br>TSSOP-20同士の V003F4P6 と V006F8P6 は<b>20ピン全て同一配置</b>（電源・ADC ch・OPA基本ピン・SWIO(PD1)・NRST(PD7)の位置も同じ。V006データシート V1.8 Table 2-1-1 で照合）。<br>違い：V006の<b>4番ピンは PD7 と PA4 がパッケージ内で短絡</b>されており、両方を出力に設定するのは禁止。ほかに USART2・OPA_P2(PD3)・OPA_P3(PD1)・OPA_N2(PA4) などの機能が追加されている。</div>
+
+  <h2>CH32V003F4P6 得意なこと / 不得意なこと</h2>
+  <div class="two">
+    <div class="card" style="border-left:4px solid var(--acc2)">
+      <div class="k" style="color:var(--acc2);font-size:14px">◎ 得意</div>
+      <ul>
+        <li><b>Lチカ・PWM制御</b>（LED調光、ブザー、サーボ／DCモーター）</li>
+        <li><b>ボタン/スイッチ入力</b>・GPIO制御（18本）</li>
+        <li><b>アナログ読み取り</b>（ADC 10bit×8ch：可変抵抗・光・温度）</li>
+        <li><b>I²C/SPIセンサ・OLED表示</b>（SSD1306 等）</li>
+        <li><b>USART通信</b>（printfデバッグ、他MCU連携）</li>
+        <li>赤外線リモコン送受信、WS2812B（NeoPixel）駆動</li>
+        <li><b>超低コスト・5V直結</b>で動く小規模組み込み／学習用途</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid var(--pwr)">
+      <div class="k" style="color:var(--pwr);font-size:14px">△ 不得意</div>
+      <ul>
+        <li><b>USB機器</b>（USBペリフェラル無し → USB-HID等は不可）</li>
+        <li><b>大きなバッファ処理</b>（SRAM 2KB：画像/音声/大配列は厳しい）</li>
+        <li><b>重い演算</b>（FPU無し・48MHz：浮動小数点多用やDSPは苦手）</li>
+        <li><b>大規模プログラム</b>（Flash 16KB）</li>
+        <li>多数の周辺を同時利用（USART/I²C/SPI 各1系統のみ）</li>
+        <li>高速通信・Ethernet・CAN（非搭載 → 用途次第でV305系へ）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>CH32V006F8P6 得意なこと / 不得意なこと</h2>
+  <div class="two">
+    <div class="card" style="border-left:4px solid var(--acc2)">
+      <div class="k" style="color:var(--acc2);font-size:14px">◎ 得意</div>
+      <ul>
+        <li><b>V003でできることは全部</b>（ピン配置同一なので同じ基板に載せ替え可）</li>
+        <li><b>静電容量タッチキー</b>（TouchKey 8ch：タッチボタン・スライダー）</li>
+        <li><b>精度が要るアナログ</b>（12bit ADC 3Msps＋OPA/PGA：微小信号の増幅・電流検出）</li>
+        <li><b>コンパレータ</b>による閾値検出・過電流保護（CPUを介さず判定）</li>
+        <li><b>モーター/電源制御</b>（相補PWM＋デッドタイム、エンコーダ入力、ブレーキ）</li>
+        <li><b>UART 2系統</b>（デバッグ用printfと他機器通信を同時に）</li>
+        <li><b>中規模プログラム</b>（Flash 62KB / SRAM 8KB：表示バッファ・プロトコル処理に余裕）</li>
+        <li><b>低電圧動作</b>（2.0V〜：電池駆動・リチウム電池直結に向く）</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid var(--pwr)">
+      <div class="k" style="color:var(--pwr);font-size:14px">△ 不得意</div>
+      <ul>
+        <li><b>USB機器</b>（V003同様 USBペリフェラル無し）</li>
+        <li><b>重い演算</b>（FPU無し・48MHzのまま：DSP・浮動小数点多用は苦手）</li>
+        <li><b>高分解能の計測</b>（ロードセル等の24bit級はPGA＋12bitでは足りず、HX711等の外付けADCが確実）</li>
+        <li><b>I²C/SPIを複数系統</b>使う構成（各1系統のみ）</li>
+        <li><b>TSSOP-20ではピン不足</b>（GPIO 18本。4番ピンはPD7/PA4共用で同時出力不可。全機能を使うならQFN-32版）</li>
+        <li>高速通信・Ethernet・CAN・無線（非搭載 → V305系・CH57x系へ）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>CH32V003F4P6 / CH32V006F8P6 ピンアサイン（TSSOP-20）</h2>
+  <p class="tagline" style="margin:0 0 4px">V003F4P6 と V006F8P6 は<b>20ピン全て同一配置</b>（V006データシート V1.8 Table 2-1-1 で照合）。V006列は既定の代替機能を記載し、<span class="star">★</span> はV003に無い機能。<br>※ V305FBP6も同じTSSOP-20だが<b>ピン配置・機能は異なる</b>（V305のピン定義はデータシート参照）</p>
+  <div class="legend">
+    <span><span class="badge b-pa">PA</span> ポートA</span>
+    <span><span class="badge b-pc">PC</span> ポートC</span>
+    <span><span class="badge b-pd">PD</span> ポートD</span>
+    <span><span class="badge b-pwr">PWR</span> 電源</span>
+    <span><span class="badge b-sys">SYS</span> デバッグ/リセット</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Pin</th><th>名称</th><th>V003F4P6 主な代替機能</th><th>V006F8P6 主な代替機能</th></tr></thead>
+    <tbody>
+      <tr><td class="pin">1</td><td><span class="badge b-pd">PD4</span></td><td class="fn">ADC7 / UCK / T2CH1ETR / OPO（OPA出力）</td><td class="fn">ADC7 / T2CH1ETR / OPA_OUT0</td></tr>
+      <tr><td class="pin">2</td><td><span class="badge b-pd">PD5</span></td><td class="fn">ADC5 / USART_TX / T2CH4</td><td class="fn">ADC5 / USART1_TX</td></tr>
+      <tr><td class="pin">3</td><td><span class="badge b-pd">PD6</span></td><td class="fn">ADC6 / USART_RX / T2CH3</td><td class="fn">ADC6 / USART1_RX</td></tr>
+      <tr><td class="pin">4</td><td><span class="badge b-pd">PD7</span> <span class="badge b-sys">NRST</span></td><td class="fn">既定はNRST（リセット）。GPIO化可 / T2CH4 / OPP1</td><td class="fn">PD7：RST / T2CH4 / OPA_P1<br><b>＋ PA4 が内部短絡</b>：<span class="star">★</span>USART2_CTS / <span class="star">★</span>OPA_N2<br><b>PD7とPA4を両方出力にするのは禁止</b></td></tr>
+      <tr><td class="pin">5</td><td><span class="badge b-pa">PA1</span></td><td class="fn">OSCI / ADC1 / T1CH2 / OPN0</td><td class="fn">XI / ADC1 / T1CH2 / OPA_N0</td></tr>
+      <tr><td class="pin">6</td><td><span class="badge b-pa">PA2</span></td><td class="fn">OSCO / ADC0 / T1CH2N / OPP0</td><td class="fn">XO / ADC0 / T1CH2N / OPA_P0</td></tr>
+      <tr><td class="pin">7</td><td><span class="badge b-pwr">VSS</span></td><td class="fn">グラウンド</td><td class="fn">グラウンド</td></tr>
+      <tr><td class="pin">8</td><td><span class="badge b-pd">PD0</span></td><td class="fn">T1CH1N / OPN1 / SDA / USART_TX</td><td class="fn">T1CH1N / OPA_N1 / I2C_SDA_ / USART1_TX_</td></tr>
+      <tr><td class="pin">9</td><td><span class="badge b-pwr">VDD</span></td><td class="fn">電源（2.7–5.5V）+ パスコン100nF推奨</td><td class="fn">電源（<b>2.0–5.5V</b>）+ パスコン100nF推奨</td></tr>
+      <tr><td class="pin">10</td><td><span class="badge b-pc">PC0</span></td><td class="fn">T2CH3 / USART_TX / NSS / T1CH3</td><td class="fn">T2CH3 / USART1_TX_ / SPI_NSS_ / T1CH3_</td></tr>
+      <tr><td class="pin">11</td><td><span class="badge b-pc">PC1</span></td><td class="fn">I2C_SDA / SPI_NSS / T2CH4 / T1BKIN</td><td class="fn">I2C_SDA / SPI_NSS</td></tr>
+      <tr><td class="pin">12</td><td><span class="badge b-pc">PC2</span></td><td class="fn">I2C_SCL / USART_RTS / T1BKIN / T1ETR</td><td class="fn">I2C_SCL / USART1_RTS / T1BKIN</td></tr>
+      <tr><td class="pin">13</td><td><span class="badge b-pc">PC3</span></td><td class="fn">T1CH3 / T1CH1N / USART_CTS</td><td class="fn">T1CH3 / T1CH1N_ / USART1_CTS_</td></tr>
+      <tr><td class="pin">14</td><td><span class="badge b-pc">PC4</span></td><td class="fn">ADC2 / T1CH4 / MCO（クロック出力）</td><td class="fn">ADC2 / T1CH4 / MCO</td></tr>
+      <tr><td class="pin">15</td><td><span class="badge b-pc">PC5</span></td><td class="fn">SPI_SCK / T1ETR / I2C_SCL / UCK</td><td class="fn">SPI_SCK / T1ETR / I2C_SCL_</td></tr>
+      <tr><td class="pin">16</td><td><span class="badge b-pc">PC6</span></td><td class="fn">SPI_MOSI / I2C_SDA / USART_CTS</td><td class="fn">SPI_MOSI / I2C_SDA_ / USART1_CTS_</td></tr>
+      <tr><td class="pin">17</td><td><span class="badge b-pc">PC7</span></td><td class="fn">SPI_MISO / T1CH2 / T2CH2 / USART_RTS</td><td class="fn">SPI_MISO / T1CH2_ / T2CH2_ / USART1_RTS_</td></tr>
+      <tr><td class="pin">18</td><td><span class="badge b-pd">PD1</span> <span class="badge b-sys">SWIO</span></td><td class="fn"><b>1線式デバッグ(SDI)。書き込みに使用</b> / I2C_SCL</td><td class="fn">SWIO（V003と同じ）/ T1CH3N / <span class="star">★</span>OPA_P3 / I2C_SCL_</td></tr>
+      <tr><td class="pin">19</td><td><span class="badge b-pd">PD2</span></td><td class="fn">ADC3 / T1CH1 / T2CH3</td><td class="fn">ADC3 / T1CH1 / <span class="star">★</span>USART2_TX_</td></tr>
+      <tr><td class="pin">20</td><td><span class="badge b-pd">PD3</span></td><td class="fn">ADC4 / T2CH2 / USART_CTS / AETR</td><td class="fn">ADC4 / T2CH2 / USART1_CTS / <span class="star">★</span>OPA_P2 / <span class="star">★</span>USART2_RX_</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>注意</b>：代替機能は主要なものを抜粋（実機はリマップでさらに多数）。<code>_</code> 付きはリマップ後の機能。正確な全機能は WCH のデータシート/リファレンスマニュアルを参照してください。<br><b>V006の<span class="star">★</span>機能</b>：USART2・OPA入力（P2/P3/N2）はV003に無い。V006ではリマップ先が大幅に増えている（データシート V1.8 のRemapping列）。</div>
+
+  <h2>この基板（CH32V003 Breakout）のピン割当</h2>
+  <p class="tagline" style="margin:0 0 4px">EasyEDA回路図のネットリストより。部品番号（J2/J3/D2/SW1 など）は<b>付番前の仮番号</b>なので、付番後の番号に読み替えてください。V006F8P6 に載せ替えても割当は同じ。</p>
+  <div class="two">
+    <div class="tw"><table>
+      <thead><tr><th colspan="3">J2（1×10 ピンヘッダ）</th></tr><tr><th>Pin</th><th>信号</th><th>基板上の接続・主な用途</th></tr></thead>
+      <tbody>
+        <tr><td class="pin">1</td><td><span class="badge b-pwr">+5V</span></td><td class="fn">USB-C の VBUS。外部へ5V供給／WCH-LinkE から給電する入口にも</td></tr>
+        <tr><td class="pin">2</td><td><span class="badge b-pwr">GND</span></td><td class="fn">GND（書き込み時の GND はここ）</td></tr>
+        <tr><td class="pin">3</td><td><span class="badge b-pa">PA1</span></td><td class="fn">ADC1 / OPA-</td></tr>
+        <tr><td class="pin">4</td><td><span class="badge b-pa">PA2</span></td><td class="fn">ADC0 / OPA+</td></tr>
+        <tr><td class="pin">5</td><td><span class="badge b-pd">PD0</span></td><td class="fn">T1CH1N / OPA-(N1)</td></tr>
+        <tr><td class="pin">6</td><td><span class="badge b-pd">PD2</span></td><td class="fn"><b>SW（ユーザーボタン）</b>：押すと GND → Low。<b>内部プルアップ必須</b></td></tr>
+        <tr><td class="pin">7</td><td><span class="badge b-pd">PD3</span></td><td class="fn">ADC4 / T2CH2</td></tr>
+        <tr><td class="pin">8</td><td><span class="badge b-pd">PD4</span></td><td class="fn"><b>ユーザーLED（赤）</b>：330Ω経由。<b>High で点灯</b>（5V時 約9mA）</td></tr>
+        <tr><td class="pin">9</td><td><span class="badge b-pd">PD5</span></td><td class="fn"><b>UART TX</b>（WCH-LinkE の RX へ）</td></tr>
+        <tr><td class="pin">10</td><td><span class="badge b-pd">PD6</span></td><td class="fn"><b>UART RX</b>（WCH-LinkE の TX へ）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tw"><table>
+      <thead><tr><th colspan="3">J3（1×10 ピンヘッダ）</th></tr><tr><th>Pin</th><th>信号</th><th>基板上の接続・主な用途</th></tr></thead>
+      <tbody>
+        <tr><td class="pin">1</td><td><span class="badge b-pd">PD7</span></td><td class="fn">NRST（既定）/ GPIO。基板にリセットボタンは無し</td></tr>
+        <tr><td class="pin">2</td><td><span class="badge b-pc">PC0</span></td><td class="fn">T2CH3</td></tr>
+        <tr><td class="pin">3</td><td><span class="badge b-pc">PC1</span></td><td class="fn"><b>I²C SDA</b>（外付けプルアップ要）</td></tr>
+        <tr><td class="pin">4</td><td><span class="badge b-pc">PC2</span></td><td class="fn"><b>I²C SCL</b>（外付けプルアップ要）</td></tr>
+        <tr><td class="pin">5</td><td><span class="badge b-pc">PC3</span></td><td class="fn">T1CH3</td></tr>
+        <tr><td class="pin">6</td><td><span class="badge b-pc">PC4</span></td><td class="fn">ADC2 / MCO</td></tr>
+        <tr><td class="pin">7</td><td><span class="badge b-pc">PC5</span></td><td class="fn"><b>SPI SCK</b></td></tr>
+        <tr><td class="pin">8</td><td><span class="badge b-pc">PC6</span></td><td class="fn"><b>SPI MOSI</b></td></tr>
+        <tr><td class="pin">9</td><td><span class="badge b-pc">PC7</span></td><td class="fn"><b>SPI MISO</b></td></tr>
+        <tr><td class="pin">10</td><td><span class="badge b-sys">SWIO</span></td><td class="fn"><b>書き込み専用</b>（PD1）。WCH-LinkE の SWIO へ</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="note">基板上の固定部品：USB-C 6ピン（<b>給電のみ・データ線なし</b>、CC1/CC2 に 5.1kΩ）、電源LED（緑・1kΩ・+5Vで常時点灯）、VDD パスコン 100nF＋1µF。<br><b>J3 に GND は無い</b>ので、書き込みは「J2-2(GND)＋J3-10(SWIO)」の2か所につなぐ。</div>
+
+  <h2>電源・クロック（V003 / V006 共通）</h2>
+  <ul>
+    <li><b>電源電圧</b>：V003 は <b>2.7–5.5V</b>、V006 は <b>2.0–5.5V</b>。どちらも 3.3V でも 5V でも直結で動く。USB-C の 5V を直接 VDD へ入れる構成も可能（LDO不要）。</li>
+    <li><b>パスコン</b>（両機種共通）：VDD–VSS 間に 100nF を近接配置。バルク 1µF 併用推奨。</li>
+    <li><b>クロック</b>（両機種共通）：内蔵24MHz RC → PLLで48MHz。<b>外付け水晶は不要</b>で、水晶用ピン（PA1/PA2）は GPIO として使える。</li>
+  </ul>
+
+  <h2>消費電力・動作温度（V003 / V006）</h2>
+  <div class="tw"><table>
+    <thead><tr><th>モード</th><th>条件</th><th>V003F4P6<br>VDD=3.3V</th><th>V003F4P6<br>VDD=5V</th><th>V006F8P6<br>VDD=3.3V/5V</th></tr></thead>
+    <tbody>
+      <tr><td>Run（48MHz, HSI）</td><td>全周辺ON</td><td>6.3 mA</td><td>7.3 mA</td><td><span class="star">★</span><b>3.7 mA</b></td></tr>
+      <tr><td>Run（48MHz, HSI）</td><td>周辺OFF</td><td>3.9 mA</td><td>4.9 mA</td><td><span class="star">★</span><b>2.8 mA</b></td></tr>
+      <tr><td>Run（8MHz, HSI）</td><td>全周辺ON</td><td>2.3 mA</td><td>3.1 mA</td><td><span class="star">★</span><b>1.8 mA</b></td></tr>
+      <tr><td>Sleep（48MHz, HSI）</td><td>全周辺ON</td><td>4.9 mA</td><td>4.9 mA</td><td><span class="star">★</span><b>2.2 mA</b></td></tr>
+      <tr><td>Sleep（8MHz, HSI）</td><td>周辺OFF</td><td>0.6 mA</td><td>0.6 mA</td><td>0.9 mA</td></tr>
+      <tr><td>Standby</td><td>LSI ON</td><td>10.5 µA</td><td>11.1 µA</td><td>10.7 µA（3.3V）/ 11.6 µA（5V）</td></tr>
+      <tr><td>Standby</td><td>LSI OFF</td><td>9.0 µA</td><td>9.6 µA</td><td>10.2 µA（3.3V）/ 11.1 µA（5V）</td></tr>
+      <tr><td>動作温度</td><td>—</td><td colspan="2">-40〜+85℃</td><td>-40〜+85℃（末尾7は -40〜+105℃）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">すべて Typ. 値。V003 はデータシート V1.3、V006 はデータシート V1.8（測定条件は「VDD=3.3V または 5V」とだけ記載され、電圧ごとの値は分かれていない。Standby のみ電圧別）。<br>どちらもクロックを下げるほど消費電流が減る。Run 時は V006 の方が低く、Standby はほぼ同等（V006 がわずかに多い）。<span class="star">★</span> は V003 より低い値。</div>
+
+  <h2>I/O の電気的な上限（LEDやトランジスタを直接駆動できるか）</h2>
+  <div class="tw"><table>
+    <thead><tr><th>項目</th><th>値</th><th>実用上の目安</th></tr></thead>
+    <tbody>
+      <tr><td>1ピンの出力（推奨）</td><td><b>±8 mA</b>（VOL ≤ 0.4V / VOH ≥ VDD−0.4V を保証）</td><td>ロジック信号・LED はこの範囲が安心</td></tr>
+      <tr><td>1ピンの出力（緩和）</td><td><b>±20 mA</b>（VOL ≤ 1.3V / VOH ≥ VDD−1.3V）</td><td>LED 直接駆動は OK（電圧は少し落ちる）</td></tr>
+      <tr><td>1ピンの絶対最大</td><td>±30 mA</td><td>超えると壊れる。常用しない</td></tr>
+      <tr><td>チップ全体</td><td>VDD 合計 100 mA / VSS 合計 200 mA（絶対最大）</td><td>LED を何個も同時点灯するときは合計に注意</td></tr>
+      <tr><td>入力電圧</td><td>VSS−0.3V 〜 <b>VDD+0.3V</b></td><td><b>VDD=3.3V で動かすときは I/O に 5V を入れない</b></td></tr>
+      <tr><td>注入電流</td><td>1ピン ±4 mA / 合計 ±20 mA</td><td>VDD を超える信号を抵抗経由で入れる場合の上限</td></tr>
+      <tr><td>入力の閾値</td><td>High ≥ 0.3×VDD+0.7V / Low ≤ 0.15×VDD+0.3V</td><td>VDD=5V なら High は 2.2V 以上 → 3.3V 信号も High と読める</td></tr>
+      <tr><td>内部プルアップ/ダウン</td><td>35〜55 kΩ（typ 45 kΩ）</td><td>ボタンには十分。I²C には弱すぎる（外付け 4.7kΩ 程度）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">値は <b>CH32V006 データシート V1.8</b>（3.2 絶対最大定格、3.3.9 I/O 特性）より。<b>V003 は手元のデータシートで未照合</b>（同系統なので近い値のはずだが、V003 で限界まで使うなら V003 データシートで確認）。<br>モーター・リレー・ブザー（数十mA以上）は直接つながず、トランジスタ／MOSFET を介して駆動する。</div>
+
+  <h2>書き込み・デバッグ（V003 / V006）</h2>
+  <div class="tw"><table>
+    <thead><tr><th>項目</th><th>CH32V003F4P6</th><th>CH32V006F8P6</th></tr></thead>
+    <tbody>
+      <tr><td>方式</td><td colspan="2">WCH独自の <b>SDI（Serial Debug Interface）</b>。JTAG/SWDではない（両機種共通）</td></tr>
+      <tr><td>1線式 SDI</td><td><b>PD1 / SWIO</b>（18番ピン）</td><td><b>PD1 / SWIO</b>（18番ピン・V003と同じ。既定モード）</td></tr>
+      <tr><td>2線式 SDI</td><td>非対応</td><td>チップは対応（SWDIO＋SWCLK、書き込み高速化）だが、<b>SWCLK(PB3)はQSOP-24/QFN-32版にしか出ていない</b> → <b>F8P6（TSSOP-20）では1線式のみ</b></td></tr>
+      <tr><td>書き込み機</td><td colspan="2"><b>WCH-LinkE</b> が事実上必須（汎用ST-Link等では書けない。両機種共通）</td></tr>
+      <tr><td>最小接続</td><td colspan="2"><code>VDD / GND / SWIO(PD1)</code> の3本（両機種共通。基板側で給電するなら GND と SWIO の2本でも可）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">TSSOP-20 では書き込み配線も同一なので、<b>この基板の書き込みヘッダは V003 / V006 どちらでもそのまま使える</b>。</div>
+
+  <h2>書き込み手順（この基板 + PlatformIO + WCH-LinkE）</h2>
+  <ol>
+    <li><b>WCH-LinkE を RISC-V モードにする</b>：WCH-LinkE は ARM 用モードと RISC-V 用モードを切り替えて使う。RISC-V モードでないと書けない（切替は WCH-LinkUtility か本体の ModeS ボタン）。</li>
+    <li><b>ドライバ</b>（Windows）：WCH-Link のドライバが必要（WCH-LinkUtility に同梱）。デバイスマネージャで WCH-Link が認識されていることを確認。</li>
+    <li><b>配線</b>：
+      <div class="tw"><table>
+        <thead><tr><th>WCH-LinkE</th><th>この基板</th><th>備考</th></tr></thead>
+        <tbody>
+          <tr><td>GND</td><td>J2-2（GND）</td><td>必須</td></tr>
+          <tr><td>SWDIO / SWIO</td><td>J3-10（SWIO）</td><td>必須</td></tr>
+          <tr><td>5V</td><td>J2-1（+5V）</td><td>USB-C を挿さずに LinkE から給電する場合のみ。<b>USB-C と同時につながない</b></td></tr>
+          <tr><td>RX / TX</td><td>J2-9（PD5=TX）/ J2-10（PD6=RX）</td><td>UART でシリアルモニタを使う場合（TX↔RX をクロス）</td></tr>
+        </tbody>
+      </table></div>
+      LinkE の <b>3V3 ピンは +5V ラインにつながない</b>（電源同士がぶつかる）。</li>
+    <li><b>書き込み</b>：VSCode 下部の PlatformIO ツールバーの「→（Upload）」、またはターミナルで <code>pio run -t upload</code>。</li>
+    <li><b>動作確認</b>：同梱の <code>src/main.c</code>（PD4 の Lチカ）なら、赤LEDが 0.25 秒ごとに点滅すれば成功。</li>
+    <li><b>printf を見る</b>：ch32fun の printf は既定で SWIO 経由（デバッグ printf）に出る設定のことが多い。UART（PD5）に出したい場合は ch32fun の設定（<code>funconfig.h</code>）で切り替える。</li>
+  </ol>
+
+  <h3 style="margin:14px 0 6px;font-size:15px">うまくいかないとき</h3>
+  <div class="tw"><table>
+    <thead><tr><th>症状</th><th>主な原因</th><th>対処</th></tr></thead>
+    <tbody>
+      <tr><td>LinkE が見つからない</td><td>ドライバ未導入／ARM モードのまま</td><td>ドライバを入れる。WCH-LinkUtility で RISC-V モードに切替</td></tr>
+      <tr><td>チップが応答しない</td><td>基板に電源が来ていない／GND をつないでいない</td><td>緑の電源LEDの点灯を確認。J2-2 の GND 接続を確認</td></tr>
+      <tr><td>1回目は書けたが<b>2回目から書けない</b></td><td>書いたプログラムが SWIO(PD1) を別用途に設定した／起動直後にスリープに入る</td><td>「電源を切って入れ直す瞬間に全消去」する方法で復旧（WCH-LinkUtility の <i>Clear All Code Flash - By Power Off</i> など）。<b>このとき基板は LinkE から給電する</b>（LinkE が電源を切れるように、USB-C は抜く）</td></tr>
+      <tr><td>2回目以降が不安定</td><td>同上の予防</td><td>main の先頭に <code>Delay_Ms(1000)</code> 程度を入れ、ピン設定やスリープより前に書き込みの猶予を作る</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>ハマりどころ・注意点（この基板 / V003・V006 共通）</h2>
+  <ul>
+    <li><b>PD1（SWIO）は GPIO として使わない</b>：書き込み用の唯一のピン。この基板でも J3-10 は書き込み専用にしてある。</li>
+    <li><b>PD7 は既定でリセット（NRST）</b>：GPIO として使うには、ユーザーオプションバイトで NRST 機能を無効にする必要がある（WCH-LinkUtility 等で設定）。V006F8P6 では PD7 に PA4 も内部でつながっている点にも注意。</li>
+    <li><b>5V で動かすと I/O も 5V</b>：USB-C 給電（5V）のままだと出力 High は約5V。<b>3.3V 専用のセンサやモジュールへ直結しない</b>（レベル変換を入れる）。逆に 3.3V 信号の入力は High として読める。</li>
+    <li><b>ADC の基準電圧は VDD</b>：この基板では USB の 5V がそのまま基準になる。USB の電圧は 4.75〜5.25V 程度ふらつくので、絶対値が欲しい場合は内部基準電圧チャンネルで補正する。</li>
+    <li><b>ボタン（PD2）は内部プルアップを有効に</b>：押すと GND に落ちる配線。プルアップ無しだと値が不定になる。</li>
+    <li><b>I²C は外付けプルアップが必要</b>：基板上にプルアップ抵抗は無い。SDA(PC1)・SCL(PC2) にそれぞれ 4.7kΩ 程度を VDD へ（センサモジュール側に付いていれば不要）。</li>
+    <li><b>USB-C は給電専用</b>：6ピン品なのでデータ線が無い。PC からの書き込みやシリアル通信は WCH-LinkE 経由。</li>
+    <li><b>PA1 / PA2 はそのまま GPIO</b>：水晶を付けない設計なので、2本とも普通の I/O・ADC として使える。</li>
+  </ul>
+
+  <h2>開発環境</h2>
+  <div class="tw"><table>
+    <thead><tr><th>環境</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td><b>PlatformIO</b><br><span class="fn">VSCode</span></td><td>コミュニティ製 <code>Community-PIO-CH32V</code> + <code>ch32fun</code> フレームワーク。軽量でVSCode完結。WCH-LinkEで書き込み。</td></tr>
+      <tr><td><b>ch32fun</b></td><td>超軽量・依存少のCツールチェーン。コミュニティ人気No.1。<code>make</code>一発書き込み。</td></tr>
+      <tr><td><b>MounRiver Studio</b></td><td>WCH公式（Eclipseベース）。HALフル機能・サポート手厚い。</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">上記はいずれも V003 / V006 の両方に対応。V006 に載せ替える場合は、ビルド対象のチップ指定（PlatformIO なら <code>platformio.ini</code> の <code>board</code>）を V006 用に変えて再ビルドが必要（同じバイナリは使えない）。</div>
+
+  <h2>WCH 新製品一覧（2024年〜）</h2>
+  <p class="tagline" style="margin:0 0 4px">ニュースサイト経由の情報を含む。採用前に各型番の公式データシートで要確認。</p>
+
+  <div class="tw"><table>
+    <thead><tr><th colspan="3">低価格・小型（V003の後継・兄弟）— 2024年</th></tr>
+      <tr><th>型番</th><th>主な仕様</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td><b>CH32V002</b></td><td>48MHz V2C、SRAM 4KB、2〜5V</td><td><b>V003とピン互換</b>とされる（SRAM容量は2KB説もあり要確認）</td></tr>
+      <tr><td><b>CH32V004</b></td><td>V002相当、Flash 32KB / SRAM 6KB</td><td>20ピンパッケージのみ</td></tr>
+      <tr><td><b>CH32V005</b></td><td>Flash 32KB / SRAM 6KB</td><td>V006の廉価版（タッチキー・簡易タイマなし）</td></tr>
+      <tr><td><b>CH32V006</b></td><td>Flash 62KB / SRAM 8KB、12bit ADC、タッチ8ch</td><td>V003の強化版（本ページ上部参照）</td></tr>
+      <tr><td><b>CH32V007</b></td><td>Flash 62KB / SRAM 8KB、12bit ADC、OPA・コンパレータ</td><td><b>モーター制御</b>向け</td></tr>
+      <tr><td><b>CH32M007</b></td><td>V007＋ゲートプリドライバ（CH282/CH283相当）内蔵</td><td>BLDC等のモーター駆動を1チップで</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tw"><table>
+    <thead><tr><th colspan="3">無線つき（BLE / 2.4GHz）— 2025年</th></tr>
+      <tr><th>型番</th><th>主な仕様</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td><b>CH570 / CH572</b></td><td>QingKe V3C（RV32IMCB）、2.4GHz無線、USB 2.0、CH572はBLE 5.0</td><td>単価<b>約10セント</b>の超低価格無線MCU</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tw"><table>
+    <thead><tr><th colspan="3">中〜高性能（USB・Ethernet）— 2025〜2026年</th></tr>
+      <tr><th>型番</th><th>主な仕様</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td><b>CH32V205</b><br><span class="fn">2026年4月</span></td><td>192MHz、USB 2.0 HS 480Mbps、USB-C PD</td><td>CH32V203の上位版</td></tr>
+      <tr><td><b>CH32V407 / V467</b><br><span class="fn">2026年8月</span></td><td>200MHz、<b>ベクトル拡張</b>、Ethernet MAC+PHY、USB HS PHY</td><td>V467は<b>PSRAM 4〜8MB内蔵</b>（ディスプレイ/HMI向け）。V407は約$2.40</td></tr>
+      <tr><td><b>CH32H417</b><br><span class="fn">2025〜26年</span></td><td><b>デュアルコア 400MHz＋144MHz</b>、Flash 960KB / SRAM 896KB</td><td><b>USB 3.0（5Gbps）</b>、SerDes、Ethernet、USB PD のフラッグシップ</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>今の基板との関係</b>：V002はV003とピン互換とされ、差し替え候補（要データシート確認）。ロードセル・モーター用途ならV007/M007も候補。<br>出典：<a href="https://www.cnx-software.com/news/wch/">CNX Software（WCHタグ）</a>、<a href="https://linuxgizmos.com/ch32h417-dual-core-risc-v-mcu-offers-usb-ethernet-and-serdes-support/">LinuxGizmos</a>、<a href="https://blog.adafruit.com/2026/04/16/the-192-mhz-wch-ch32v205-risc-v-mcu-offers-a-480-mbps-usb-2-0-interface/">Adafruit</a>、<a href="https://blog.circuit.rocks/wchs-ch32v407-brings-vector-extensions-to-a-2-40-risc-v-mcu">Circuit Rocks</a> ほか</div>
+
+  <h2>参考資料・リンク</h2>
+  <div class="tw"><table>
+    <thead><tr><th>資料</th><th>この資料で使った版</th><th>入手先</th></tr></thead>
+    <tbody>
+      <tr><td>CH32V003 データシート</td><td><b>V1.3</b>（消費電流・外部クロック範囲）</td><td><a href="https://www.wch-ic.com/products/CH32V003.html">WCH 製品ページ（CH32V003）</a></td></tr>
+      <tr><td>CH32V003 リファレンスマニュアル</td><td>—（未使用。レジスタ詳細はこちら）</td><td>同上</td></tr>
+      <tr><td>CH32V006/005 データシート</td><td><b>V1.8</b>（ピン定義・消費電流・I/O特性）</td><td><a href="https://www.wch-ic.com/products/CH32V006.html">WCH 製品ページ（CH32V006）</a> / <a href="https://www.lcsc.com/product-detail/C52753342.html">LCSC</a></td></tr>
+      <tr><td>CH32V006 リファレンスマニュアル</td><td>—（未使用）</td><td>同上</td></tr>
+      <tr><td>CH32V305FBP6 データシート</td><td>—（LCSC掲載資料）</td><td><a href="https://www.wch-ic.com/products/CH32V305.html">WCH 製品ページ（CH32V305）</a> / <a href="https://www.lcsc.com/product-detail/C5123443.html">LCSC</a></td></tr>
+      <tr><td>WCH-LinkE（書き込み機）</td><td>—</td><td><a href="https://www.wch-ic.com/products/WCH-Link.html">WCH 製品ページ（WCH-Link）</a></td></tr>
+      <tr><td>ch32fun</td><td>—</td><td><a href="https://github.com/cnlohr/ch32fun">github.com/cnlohr/ch32fun</a></td></tr>
+      <tr><td>PlatformIO プラットフォーム</td><td>—</td><td><a href="https://github.com/Community-PIO-CH32V/platform-ch32v">github.com/Community-PIO-CH32V/platform-ch32v</a></td></tr>
+      <tr><td>V006 解説記事</td><td>—</td><td><a href="https://www.cnx-software.com/2024/05/09/wch-ch32v006-risc-v-microcontroller-adds-more-i-os-memory-and-storage-compared-to-ch32v003/">CNX Software</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">LCSC 部品番号：CH32V003F4P6 = <code>C5187096</code> / CH32V305FBP6 = <code>C5123443</code> / CH32V006F8P6 = <code>C52753342</code>。データシートは改版されるので、採用時は最新版を確認。</div>
+
+  <footer>CH32V003 / V006 / V305 概要 — V003ピン情報はEasyEDAシンボル、V003電気的特性はデータシートV1.3、V006はデータシートV1.8、V305はLCSC/WCH資料より / 詳細は公式データシート参照<br>
+    @unyoooo ／ <a href="https://github.com/unyoooo/misc">汎用ブラウザツール置き場</a> — ch32v003f4p6.html</footer>
+</div>
+</body>
+</html>

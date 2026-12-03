@@ -27,6 +27,8 @@
 | **リチウム電源降圧設計シミュレータ** (`lipoPowerSim.html`) | MCP73831(リニア充電)＋TLV62569(同期整流降圧)で1セルLi-Poの電源を設計する。Rprogから充電電流・充電カーブ・IC発熱、R1/R2から出力電圧(E24最適組み合わせ探索つき)・リップル・ドロップアウト・ランタイムを計算。充電4フェーズの解説図・部品リスト(BOM)出力・保護回路の注意つき。(自作基板UU06の説明用) | [起動](https://htmlpreview.github.io/?https://github.com/unyoooo/misc/blob/master/lipoPowerSim.html) |
 | **昇圧回路 設計シミュレータ** (`boostPowerSim.html`) | TPS61023(同期整流ブースト・0.5〜5.5V入力/最大3.7A)で電池より高い電圧を作る回路の設計用。R1/R2から出力電圧(E24最適組み合わせ探索・逆算計算機)、L/Coutからリップルとピーク電流、電流制限で取り出せる最大出力、効率・発熱(Tj)を計算。EN分圧による起動電圧設定とON/OFFスイッチ配線・CFFの要否判定・部品リスト(BOM)出力つき | [起動](https://htmlpreview.github.io/?https://github.com/unyoooo/misc/blob/master/boostPowerSim.html) |
 | **充電しながら使える電源シミュレータ** (`powerPathSim.html`) | MP2636(パワーパス充電＋昇圧・最大3A)で「USB接続中は入力から給電しながら充電、抜いたら電池から昇圧」する電源を設計する。RISET/RILIM/ROLIM/R1R2をデータシートの式から計算(E24・E96近似)、入力電流の取り合い(負荷優先で充電が絞られる挙動)をグラフ化。充電カーブ・ランタイム・発熱、ステータスLEDとNTC温度窓の抵抗計算、電源スイッチの入れ方、保護回路(過放電は非対応)の解説つき | [起動](https://htmlpreview.github.io/?https://github.com/unyoooo/misc/blob/master/powerPathSim.html) |
+| **電池の内部抵抗チェッカー** (`batteryIrCalc.html`) | マルチメータと手持ちの抵抗だけで電池のへたり具合を調べる。無負荷電圧と抵抗をつないだときの電圧の2つを入力すると、内部抵抗・劣化判定(新品目安との倍率)・測定誤差の範囲を計算。18650/21700/18500/LIR2032/Li-Po/ニッケル水素/アルカリなど16種類に対応し、電池と抵抗の定格に合わせた負荷抵抗の候補(セメント抵抗つき)を提案。使用時の電圧降下グラフ、用途別の「何に使えるか」一覧、残量の目安、複数の電池を比べる測定記録(CSV保存)つき | [起動](https://htmlpreview.github.io/?https://github.com/unyoooo/misc/blob/master/batteryIrCalc.html) |
+| **激安マイコン/CH32V003 / V006 / V305について** (`ch32v003f4p6.html`) | WCHの32bit RISC-Vマイコン3機種(入門V003・強化版V006・高機能V305)の仕様比較表。得意/不得意、TSSOP-20のピンアサイン(V003とV006は同一配置)、消費電力とI/Oの電気的な上限、WCH-LinkEでの書き込み手順とハマりどころ、開発環境(PlatformIO/ch32fun)、自作ブレークアウト基板のピン割当、WCH新製品一覧つき | [起動](https://htmlpreview.github.io/?https://github.com/unyoooo/misc/blob/master/ch32v003f4p6.html) |
 
 ---
 

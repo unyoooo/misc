@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電池の内部抵抗チェッカー</title>
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  h1 { color: #89b4fa; margin-top: 0; }
+  h2 { color: #89b4fa; border-bottom: 2px solid #45475a; padding-bottom: 6px; margin-top: 40px; }
+  a { color: #89b4fa; }
+  .lead {
+    background: #313244;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-left: 4px solid #f9e2af;
+    margin-bottom: 20px;
+  }
+  .lead b { color: #f9e2af; }
+  code, .mono { font-family: "Consolas", monospace; background: #11111b; padding: 1px 6px; border-radius: 4px; color: #a6e3a1; }
+
+  .panel { background: #181825; border: 1px solid #45475a; border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .circuit { background: #181825; border: 1px solid #45475a; border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+
+  .btn { background: #11111b; color: #cdd6f4; border: 1px solid #585b70; border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: bold; }
+  .btn:hover { border-color: #89b4fa; }
+  .btn.active { border-color: #a6e3a1; color: #a6e3a1; }
+  .btn-sm { padding: 2px 10px; font-size: 12px; }
+  .btn-rec { text-align: left; line-height: 1.5; padding: 5px 12px; }
+  .btn-rec .rtag { display: block; color: #a6adc8; font-size: 11px; font-weight: normal; }
+  .btn-rec .rinfo { display: block; color: #a6adc8; font-size: 11px; font-weight: normal; font-family: Consolas, monospace; }
+  .btn-rec.active .rtag { color: #a6e3a1; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; align-items: center; }
+  .preset-row .plabel { color: #a6adc8; font-size: 12px; font-weight: bold; }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+  .slider-row label { width: 170px; color: #a6adc8; font-size: 13px; font-weight: bold; }
+  .slider-row input[type=range] { flex: 1; min-width: 140px; accent-color: #89b4fa; }
+  .slider-row input[type=number] { width: 96px; background: #11111b; color: #f9e2af; border: 1px solid #585b70; border-radius: 6px; padding: 4px 6px; font-family: Consolas, monospace; font-size: 15px; font-weight: bold; text-align: right; }
+  .slider-row input[type=text] { flex: 1; min-width: 160px; max-width: 320px; background: #11111b; color: #cdd6f4; border: 1px solid #585b70; border-radius: 6px; padding: 5px 8px; font-size: 14px; font-family: inherit; }
+  .slider-row .unit { color: #a6adc8; font-size: 13px; min-width: 34px; }
+  .rbar { height: 6px; background: #313244; border-radius: 3px; margin-top: 5px; min-width: 90px; }
+  .rbar span { display: block; height: 100%; border-radius: 3px; }
+  .bar-green { background: #a6e3a1; } .bar-teal { background: #94e2d5; } .bar-yellow { background: #f9e2af; } .bar-red { background: #f38ba8; }
+  .tsub { display: block; color: #a6adc8; font-size: 12px; }
+  .tval { font-family: Consolas, monospace; color: #f9e2af; font-weight: bold; }
+  #useBody tr { cursor: pointer; }
+  #useBody tr:hover td { background: #2f2f45; }
+  #logTable { min-width: 820px; }
+  #logTable .btn { margin: 1px 0; }
+  #logTable th, #logTable .state-chip { white-space: nowrap; }
+  .slider-row select { background: #11111b; color: #f9e2af; border: 1px solid #585b70; border-radius: 6px; padding: 5px 8px; font-family: Consolas, monospace; font-size: 14px; font-weight: bold; max-width: 100%; }
+  .step-badge { display: inline-block; background: #89b4fa; color: #11111b; font-weight: bold; border-radius: 999px; padding: 0 9px; margin-right: 6px; font-size: 12px; }
+
+  .big-result { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; background: #11111b; border: 2px solid #585b70; border-radius: 10px; padding: 12px 18px; margin: 14px 0 10px; }
+  .big-result .blabel { color: #a6adc8; font-size: 13px; font-weight: bold; }
+  .big-result .bval { font-family: Consolas, monospace; font-weight: bold; color: #f9e2af; font-size: 34px; line-height: 1.2; }
+  .big-result .bsub { color: #cdd6f4; font-size: 13px; }
+
+  .readout { font-size: 14px; }
+  .readout .row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed #45475a; padding: 4px 0; }
+  .readout .row .k { color: #a6adc8; font-size: 13px; }
+  .readout .row .v { font-family: Consolas, monospace; color: #f9e2af; text-align: right; font-weight: bold; }
+  .note-dyn { color: #cdd6f4; font-size: 14px; margin-top: 10px; background: #232334; border-radius: 6px; padding: 10px 12px; border-left: 3px solid #94e2d5; }
+  .note-dyn b { color: #94e2d5; }
+
+  .state-chip { display: inline-block; font-size: 12px; font-weight: bold; padding: 1px 10px; border-radius: 999px; border: 1px solid; vertical-align: middle; }
+  .chip-green  { color: #a6e3a1; border-color: #a6e3a1; background: #1c2a1e; }
+  .chip-teal   { color: #94e2d5; border-color: #94e2d5; background: #1c2a28; }
+  .chip-yellow { color: #f9e2af; border-color: #f9e2af; background: #2a2a1c; }
+  .chip-red    { color: #f38ba8; border-color: #f38ba8; background: #2a1c22; }
+
+  .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); align-items: start; }
+
+  .schem { display: block; max-width: 960px; width: 100%; height: auto; background: #11111b; border: 1px solid #45475a; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .schem text { font-family: "Segoe UI", "Yu Gothic UI", sans-serif; }
+
+  canvas.chart { display: block; width: 100%; height: 260px; background: #11111b; border: 1px solid #45475a; border-radius: 8px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 14px; min-width: 480px; }
+  th, td { border: 1px solid #45475a; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #181825; color: #89b4fa; }
+  tr:nth-child(even) td { background: #232334; }
+
+  .guide { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .guide-item { background: #232334; border-radius: 8px; padding: 12px 14px; border-left: 3px solid #a6e3a1; }
+  .guide-item .q { color: #f9e2af; font-weight: bold; }
+  .guide-item .a { font-size: 14px; }
+
+  .steps { margin: 10px 0 0; padding-left: 22px; font-size: 14px; }
+  .steps li { margin: 4px 0; }
+
+  .warnbox { background: #45302e; color: #fab387; border: 2px solid #fab387; border-radius: 10px; padding: 12px 16px; margin: 16px 0; }
+  .warnbox b { color: #f9e2af; }
+  .note { color: #a6adc8; font-size: 13px; margin-top: 6px; }
+  footer { margin-top: 48px; color: #a6adc8; font-size: 13px; border-top: 1px solid #45475a; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="margin-bottom:4px;">🔋 電池の内部抵抗チェッカー</h1>
+<div style="color:#a6adc8; font-size:15px; margin-bottom:16px;">マルチメータと手持ちの抵抗だけで、電池のへたり具合を調べる</div>
+
+<div class="lead">
+  古い電池が<b>「電圧はあるのに、使うと一気に下がる」</b>のは、電池の中の<b>内部抵抗</b>が増えているからです。
+  <b>何もつながない電圧</b>と<b>抵抗をつないだときの電圧</b>の2つを測って入力すると、内部抵抗と劣化具合、実際に使ったときの電圧降下を計算します。
+  <div style="margin-top:8px; font-size:13px;">
+    入力は<b>自動保存</b>されます。URLにも入るので、そのURLをコピーすれば同じ内容を共有できます。
+    <button class="btn btn-sm" id="btnResetAll" style="margin-left:8px;">初期値に戻す</button>
+  </div>
+</div>
+
+<div class="warnbox">
+  <b>⚠ 安全のために：</b>抵抗をつなぐのは<b>2〜3秒だけ</b>（読んだらすぐ外す）。定格を超えて使う抵抗は<b>すぐ熱くなる</b>ので素手で触らないでください。
+  電池の<b>＋と−を直接つなぐ（ショート）のは厳禁</b>です。膨らんだ・発熱する・液漏れした電池、2.5V未満まで下がったリチウムイオン電池は測定せず処分を。
+</div>
+
+<h2>🗺️ 測り方（2回測るだけ）</h2>
+<div class="circuit">
+  <svg class="schem" id="schemSvg" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg">
+    <!-- ===== ① 無負荷 ===== -->
+    <text x="20" y="24" fill="#a6e3a1" font-size="13" font-weight="bold">① 何もつながずに測る（無負荷電圧 V0）</text>
+    <!-- 赤い線＝＋側の測定棒、灰色の線＝−側の測定棒 -->
+    <line x1="135" y1="58" x2="135" y2="50" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="135" y1="50" x2="330" y2="50" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="330" y1="50" x2="330" y2="110" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="135" y1="230" x2="135" y2="262" stroke="#a6adc8" stroke-width="2"/>
+    <line x1="135" y1="262" x2="330" y2="262" stroke="#a6adc8" stroke-width="2"/>
+    <line x1="330" y1="262" x2="330" y2="190" stroke="#a6adc8" stroke-width="2"/>
+    <rect x="115" y="58" width="40" height="12" rx="3" fill="#cdd6f4"/>
+    <rect x="50" y="70" width="170" height="160" rx="12" fill="#232334" stroke="#cdd6f4" stroke-width="2"/>
+    <text x="60" y="98" fill="#cdd6f4" font-size="14" font-weight="bold">＋</text>
+    <text x="60" y="222" fill="#cdd6f4" font-size="14" font-weight="bold">−</text>
+    <line x1="135" y1="70" x2="135" y2="92" stroke="#585b70" stroke-width="2"/>
+    <rect x="126" y="92" width="18" height="40" fill="#2a1c22" stroke="#f38ba8" stroke-width="2"/>
+    <text x="151" y="116" fill="#f38ba8" font-size="11" font-weight="bold" id="svgRint1">r 内部抵抗</text>
+    <line x1="135" y1="132" x2="135" y2="158" stroke="#585b70" stroke-width="2"/>
+    <line x1="117" y1="158" x2="153" y2="158" stroke="#f9e2af" stroke-width="2.5"/>
+    <line x1="125" y1="170" x2="145" y2="170" stroke="#f9e2af" stroke-width="5"/>
+    <text x="159" y="168" fill="#f9e2af" font-size="11" font-weight="bold">E 起電力</text>
+    <line x1="135" y1="170" x2="135" y2="230" stroke="#585b70" stroke-width="2"/>
+    <text x="60" y="250" fill="#a6adc8" font-size="11">電池の中身</text>
+    <rect x="290" y="110" width="80" height="80" rx="8" fill="#181825" stroke="#89dceb" stroke-width="2"/>
+    <rect x="298" y="118" width="64" height="24" rx="3" fill="#0b0b12" stroke="#585b70" stroke-width="1"/>
+    <text x="330" y="135" fill="#f9e2af" font-size="13" font-weight="bold" text-anchor="middle" id="svgV0">4.05 V</text>
+    <circle cx="330" cy="166" r="13" fill="none" stroke="#89dceb" stroke-width="2"/>
+    <text x="330" y="171" fill="#89dceb" font-size="12" font-weight="bold" text-anchor="middle">V</text>
+    <text x="378" y="154" fill="#a6adc8" font-size="11">マルチメータ</text>
+    <text x="20" y="292" fill="#a6adc8" font-size="11">電流が流れない → r での電圧降下ゼロ → 表示は E そのまま</text>
+
+    <!-- 区切り -->
+    <line x1="480" y1="14" x2="480" y2="298" stroke="#45475a" stroke-width="1" stroke-dasharray="5 4"/>
+
+    <!-- ===== ② 負荷あり ===== -->
+    <text x="500" y="24" fill="#f9e2af" font-size="13" font-weight="bold">② 抵抗をつないで測る（負荷時電圧 VL）</text>
+    <line x1="615" y1="58" x2="615" y2="50" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="615" y1="50" x2="835" y2="50" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="835" y1="50" x2="835" y2="110" stroke="#f38ba8" stroke-width="2"/>
+    <line x1="615" y1="230" x2="615" y2="262" stroke="#a6adc8" stroke-width="2"/>
+    <line x1="615" y1="262" x2="835" y2="262" stroke="#a6adc8" stroke-width="2"/>
+    <line x1="835" y1="262" x2="835" y2="190" stroke="#a6adc8" stroke-width="2"/>
+    <rect x="595" y="58" width="40" height="12" rx="3" fill="#cdd6f4"/>
+    <rect x="530" y="70" width="170" height="160" rx="12" fill="#232334" stroke="#cdd6f4" stroke-width="2"/>
+    <text x="540" y="98" fill="#cdd6f4" font-size="14" font-weight="bold">＋</text>
+    <text x="540" y="222" fill="#cdd6f4" font-size="14" font-weight="bold">−</text>
+    <line x1="615" y1="70" x2="615" y2="92" stroke="#585b70" stroke-width="2"/>
+    <rect x="606" y="92" width="18" height="40" fill="#2a1c22" stroke="#f38ba8" stroke-width="2"/>
+    <text x="631" y="116" fill="#f38ba8" font-size="11" font-weight="bold" id="svgRint2">r 内部抵抗</text>
+    <line x1="615" y1="132" x2="615" y2="158" stroke="#585b70" stroke-width="2"/>
+    <line x1="597" y1="158" x2="633" y2="158" stroke="#f9e2af" stroke-width="2.5"/>
+    <line x1="605" y1="170" x2="625" y2="170" stroke="#f9e2af" stroke-width="5"/>
+    <text x="639" y="168" fill="#f9e2af" font-size="11" font-weight="bold">E 起電力</text>
+    <line x1="615" y1="170" x2="615" y2="230" stroke="#585b70" stroke-width="2"/>
+    <text x="540" y="250" fill="#a6adc8" font-size="11">電池の中身</text>
+    <!-- 電流の向き -->
+    <polygon points="662,44 674,50 662,56" fill="#fab387"/>
+    <text x="668" y="40" fill="#fab387" font-size="11" font-weight="bold" text-anchor="middle" id="svgI">I = 1.49A</text>
+    <!-- 負荷抵抗（色帯つきの抵抗器） -->
+    <circle cx="722" cy="50" r="4" fill="#fab387"/>
+    <line x1="722" y1="50" x2="722" y2="110" stroke="#fab387" stroke-width="2"/>
+    <rect x="711" y="110" width="22" height="70" rx="7" fill="#3b3226" stroke="#fab387" stroke-width="2"/>
+    <rect x="712" y="124" width="20" height="5" fill="#a0522d"/>
+    <rect x="712" y="136" width="20" height="5" fill="#11111b"/>
+    <rect x="712" y="148" width="20" height="5" fill="#11111b"/>
+    <rect x="712" y="162" width="20" height="5" fill="#f9e2af"/>
+    <line x1="722" y1="180" x2="722" y2="262" stroke="#fab387" stroke-width="2"/>
+    <circle cx="722" cy="262" r="4" fill="#fab387"/>
+    <text x="740" y="140" fill="#fab387" font-size="11" font-weight="bold" id="svgR">R 2.5Ω</text>
+    <text x="740" y="156" fill="#a6adc8" font-size="10">負荷抵抗</text>
+    <rect x="795" y="110" width="80" height="80" rx="8" fill="#181825" stroke="#89dceb" stroke-width="2"/>
+    <rect x="803" y="118" width="64" height="24" rx="3" fill="#0b0b12" stroke="#585b70" stroke-width="1"/>
+    <text x="835" y="135" fill="#f9e2af" font-size="13" font-weight="bold" text-anchor="middle" id="svgVL">3.72 V</text>
+    <circle cx="835" cy="166" r="13" fill="none" stroke="#89dceb" stroke-width="2"/>
+    <text x="835" y="171" fill="#89dceb" font-size="12" font-weight="bold" text-anchor="middle">V</text>
+    <text x="882" y="146" fill="#a6adc8" font-size="11">マルチ</text>
+    <text x="882" y="166" fill="#a6adc8" font-size="11">メータ</text>
+    <text x="500" y="292" fill="#a6adc8" font-size="11">電流 I が r を通る → I×r だけ電圧が下がる → その差から r が分かる</text>
+  </svg>
+  <ol class="steps">
+    <li>マルチメータを<b>直流電圧（DCV）</b>にして、電池の＋−端子に直接当てる → <b>V0</b> を読む。</li>
+    <li>メーターを当てたまま、抵抗の両足を電池の＋−に当てる（<b>電池と並列＝メーターとも並列</b>）。</li>
+    <li>つないで<b>1〜2秒後の値</b>を読む → <b>VL</b>。読んだら<b>すぐ抵抗を外す</b>。</li>
+    <li>下の欄に入力。計算式は <span class="mono">r = R × (V0 − VL) ÷ VL</span>（電流 <span class="mono">I = VL ÷ R</span>）。</li>
+  </ol>
+</div>
+
+<h2>🧮 測定値を入力</h2>
+<div class="panel">
+  <div class="slider-row">
+    <label>電池の種類</label>
+    <select id="batt"></select>
+  </div>
+  <div class="slider-row">
+    <label>新品時の内部抵抗の目安</label>
+    <input type="number" id="base" min="1" step="1" value="80">
+    <span class="unit">mΩ</span>
+    <span class="note" style="margin:0;">劣化判定の基準（最初に入っているのは一般的な目安）</span>
+  </div>
+  <div class="note-dyn" style="margin-top:0;">
+    💡 <b>正確に判定したいときは、元気な同型電池を同じ方法で測って、その値をこの基準欄に入れるのが確実です。</b>
+    同じサイズの電池でも品種によって新品時の値が数倍違い、測り方（抵抗値・当て方）でも結果が少し変わるためです。
+    <div style="margin-top:6px;">
+      <button class="btn btn-sm" id="btnUseAsBase">いまの測定値を基準にする</button>
+      <span class="note" id="baseMsg" style="margin:0 0 0 6px;">元気な電池を測った状態で押すと、その値が基準欄に入ります</span>
+    </div>
+  </div>
+  <div class="note">種類を変えると、基準値と入力例（測定値・抵抗）がその電池向けに入れ替わります。</div>
+
+  <div class="slider-row" style="margin-top:16px;">
+    <label><span class="step-badge">①</span>無負荷電圧 V0</label>
+    <input type="number" id="v0" min="0" step="0.001" value="4.05">
+    <span class="unit">V</span>
+    <span class="note" style="margin:0;">残量の目安: <b id="oSoc" style="color:#f9e2af;">--</b> <span class="state-chip chip-teal" id="chipSoc">－</span></span>
+  </div>
+  <div class="slider-row" style="margin-top:16px;">
+    <label>使う抵抗の定格（ワット数）</label>
+    <select id="rwatt">
+      <option value="0.25" selected>1/4W（ふつうの抵抗）</option>
+      <option value="0.5">1/2W</option>
+      <option value="1">1W</option>
+      <option value="2">2W</option>
+      <option value="5">5W（セメント抵抗）</option>
+    </select>
+    <span class="note" style="margin:0;">まず手持ちの抵抗の定格を選ぶと、下の候補がそれに合わせて変わります</span>
+  </div>
+  <div class="preset-row" style="align-items:stretch;">
+    <span class="plabel" style="align-self:center;">この電池の測定におすすめの抵抗（候補）:</span>
+    <span id="recBtns" style="display:contents;"></span>
+  </div>
+  <div class="note" id="recNote" style="margin-top:-4px;"></div>
+  <div class="slider-row">
+    <label>つないだ抵抗（1本の値）</label>
+    <input type="number" id="rval" min="0.1" step="0.1" value="10">
+    <span class="unit">Ω</span>
+    <label style="width:auto;">並列の本数</label>
+    <input type="number" id="rn" min="1" max="20" step="1" value="4" style="width:64px;">
+    <span class="unit">本</span>
+  </div>
+  <div class="slider-row">
+    <label><span class="step-badge">②</span>負荷時電圧 VL</label>
+    <input type="number" id="vl" min="0" step="0.001" value="3.72">
+    <span class="unit">V</span>
+  </div>
+  <div class="slider-row">
+    <label>メーターの最小表示</label>
+    <select id="res">
+      <option value="0.001" selected>0.001V（4.050のように小数3桁）</option>
+      <option value="0.01">0.01V（4.05のように小数2桁）</option>
+      <option value="0.0001">0.0001V（小数4桁）</option>
+    </select>
+    <label style="width:auto;">抵抗の誤差</label>
+    <select id="tol">
+      <option value="5" selected>±5%（カーボン抵抗・金帯）</option>
+      <option value="1">±1%（金属皮膜・茶帯）</option>
+      <option value="0">実測した値を入力した</option>
+    </select>
+  </div>
+
+  <div class="big-result">
+    <span class="blabel">内部抵抗 r</span>
+    <span class="bval" id="oR">--</span>
+    <span class="state-chip chip-green" id="chipR">◎</span>
+    <span class="bsub" id="oRatio"></span>
+  </div>
+
+  <div class="cols">
+    <div class="readout">
+      <div class="row"><span class="k">測定誤差を含めた範囲</span><span class="v" id="oRange">--</span></div>
+      <div class="row"><span class="k">電圧の下がり幅 V0 − VL</span><span class="v" id="oDv">-- <span class="state-chip chip-green" id="chipQ">◎</span></span></div>
+      <div class="row"><span class="k">流した電流 I = VL ÷ R</span><span class="v" id="oI">-- <span class="state-chip chip-green" id="chipI">◎</span></span></div>
+      <div class="row"><span class="k">抵抗の合成値（並列）</span><span class="v" id="oRtot">--</span></div>
+    </div>
+    <div class="readout">
+      <div class="row"><span class="k">抵抗1本あたりの発熱</span><span class="v" id="oP">-- <span class="state-chip chip-green" id="chipP">◎</span></span></div>
+      <div class="row"><span class="k">定格に対して</span><span class="v" id="oPratio">--</span></div>
+      <div class="row"><span class="k">精度よく測れる負荷の目安</span><span class="v" id="oRecR">--</span></div>
+      <div class="row"><span class="k">→ いまの抵抗値なら</span><span class="v" id="oRecN">--</span></div>
+    </div>
+  </div>
+  <div class="note-dyn" id="note"></div>
+  <div class="slider-row" style="margin-top:14px;">
+    <label>この測定を記録する</label>
+    <input type="text" id="logName" maxlength="30" placeholder="電池の名前（例: A・赤ラベル・3本目）">
+    <button class="btn" id="btnLogAdd">📒 記録に追加</button>
+    <span class="note" id="logMsg" style="margin:0;">何本も測って比べるときに。<a href="#logSection">記録の一覧へ ↓</a></span>
+  </div>
+</div>
+
+<h2>📉 実際に使うと、どれだけ電圧が下がる？</h2>
+<div class="panel">
+  <div class="slider-row">
+    <label>使いたい電流</label>
+    <input type="range" id="iuse" min="0.005" max="10" step="0.005" value="1">
+    <input type="number" id="iuseN" min="0.001" max="30" step="0.005" value="1">
+    <span class="unit">A</span>
+  </div>
+  <div class="slider-row">
+    <label>機器が止まる電圧（カットオフ）</label>
+    <input type="number" id="cutoff" min="0.1" step="0.05" value="3.0">
+    <span class="unit">V</span>
+  </div>
+
+  <div class="cols" style="margin-top:6px;">
+    <div class="readout">
+      <div class="row"><span class="k">その電流を流したときの端子電圧</span><span class="v" id="oVt">-- <span class="state-chip chip-green" id="chipSag">◎</span></span></div>
+      <div class="row"><span class="k">電圧降下 I × r</span><span class="v" id="oDrop">--</span></div>
+      <div class="row"><span class="k">新品目安の電池なら</span><span class="v" id="oVtNew">--</span></div>
+    </div>
+    <div class="readout">
+      <div class="row"><span class="k">カットオフまで流せる最大電流</span><span class="v" id="oImax">--</span></div>
+      <div class="row"><span class="k">電池の中で熱になる電力 I²×r</span><span class="v" id="oHeat">--</span></div>
+      <div class="row"><span class="k">取り出した電力のうちムダになる割合</span><span class="v" id="oWaste">--</span></div>
+    </div>
+  </div>
+  <div class="note-dyn" id="sagNote"></div>
+  <div style="margin-top:12px;">
+    <canvas id="viChart" class="chart"></canvas>
+    <div class="note">
+      <b style="color:#f38ba8;">桃の線＝この電池</b>、<b style="color:#a6e3a1;">緑の破線＝新品目安の電池</b>。横軸は流す電流、縦軸は端子電圧。
+      内部抵抗が大きいほど線の傾きが急になり、<b>少し電流を流しただけで赤破線（カットオフ）に届いてしまいます</b>。
+      <b style="color:#fab387;">橙の縦線＝使いたい電流</b>。いまの充電状態（V0）からの目安で、残量が減るとさらに下がります。
+    </div>
+  </div>
+</div>
+
+<h2>🧰 この電池は何に使える？</h2>
+<div class="panel">
+  <div class="note-dyn" id="useIntro" style="margin-top:0; margin-bottom:12px;"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>用途</th><th>電池から流れる電流</th><th>そのときの端子電圧</th><th>この電池</th><th>新品目安の電池なら</th></tr></thead>
+      <tbody id="useBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>行を押すと</b>、上の「使いたい電流」とグラフにその電流が入ります。電流はどれも代表的な<b>目安</b>で、カットオフは上の欄の値を使っています。
+    「昇圧して5V」のように電圧を変換して使う用途は、<b>電池の電圧が下がるほど電流が増える</b>（必要な電力が一定のため）ことまで計算に入れています。
+    内部抵抗が大きいと、電流が増える→さらに電圧が下がる、の悪循環で電圧が保てなくなります。
+  </div>
+</div>
+
+<h2 id="logSection">📒 測定の記録（電池を比べる）</h2>
+<div class="panel">
+  <div class="note-dyn" style="margin-top:0; margin-bottom:12px;">
+    何本も測るときは、測定のたびに「📒 記録に追加」を押していくと、<b>内部抵抗の低い順（＝元気な順）</b>に並べて比べられます。
+    記録は<b>このブラウザの中だけ</b>に保存されます（送信なし）。
+  </div>
+  <div class="preset-row">
+    <span class="plabel">並び順:</span>
+    <button class="btn btn-sm" data-logsort="r">内部抵抗の低い順</button>
+    <button class="btn btn-sm" data-logsort="time">記録した順</button>
+    <span class="plabel" style="margin-left:10px;">まとめて:</span>
+    <button class="btn btn-sm" id="btnLogCsv">⬇ CSVで保存</button>
+    <button class="btn btn-sm" id="btnLogClear">🗑 全部消す</button>
+    <span class="note" id="logListMsg" style="margin:0;"></span>
+  </div>
+  <div class="table-wrap">
+    <table id="logTable">
+      <thead><tr><th>順位</th><th>名前</th><th>内部抵抗</th><th>判定</th><th>無負荷電圧・残量</th><th>測定条件</th><th>操作</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>判定</b>は、いま選んでいる種類と同じ電池については<b>現在の基準欄の値</b>で出し直しています（別の種類の記録は、記録したときの基準のまま）。
+    <b>基準にする</b>＝その電池の値を基準欄に入れる（いちばん元気な電池で押すのがおすすめ）。<b>呼び出す</b>＝その測定値を入力欄に戻す。
+  </div>
+</div>
+
+<h2>📋 内部抵抗の目安（この測り方での値）</h2>
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>電池</th><th>新品の目安</th><th>測定で流してよい電流の目安</th><th>ひとこと</th></tr></thead>
+      <tbody id="typeBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    いずれもデータシート値（交流法）や実測報告をもとにした<b>目安</b>です。同じサイズでも品種で数倍違うため、<b>「新品（または元気な同型電池）を同じ方法で測った値の何倍か」</b>で見るのが確実です。
+    小さい電池ほど内部抵抗は高く、<b>流してよい電流も小さい</b>ので、コイン型や小型Li-Poには大きめの抵抗（47〜100Ωなど）を使ってください。
+    このページでは<b>1.5倍まで◎／2倍まで○／3倍まで△／それ以上✕</b>で判定しています（一般に「新品の2倍」が交換検討の目安とされます）。
+  </div>
+</div>
+
+<h2>💡 しくみ・測定のコツ</h2>
+<div class="guide">
+  <div class="guide-item">
+    <div class="q">なぜ「使うと一気に下がる」のか</div>
+    <div class="a">電池は「理想の電池（起電力E）」と「内部抵抗r」が直列になったものと考えられます。電流Iを流すと、rで <span class="mono">I × r</span> だけ電圧が食われ、外に出てくるのは <span class="mono">E − I×r</span>。新品（50mΩ）なら1A流しても0.05Vしか下がりませんが、劣化して300mΩになると0.3V下がります。テスターで測ると4V近くあるのに、モーターやWi-Fiが動いた瞬間に機器がリセットするのはこのためです。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">精度を上げるコツ①：電圧差を大きくする</div>
+    <div class="a">この方法の精度は<b>「V0とVLの差が、メーターの最小表示の何倍あるか」</b>で決まります。差が3mVしかないのに最小表示が1mVなら、誤差は数十%。<b>抵抗を小さく（並列本数を増やして）電流を増やす</b>ほど差が開いて正確になります。目安は最小表示の30倍以上（0.001V表示なら差30mV以上）。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">精度を上げるコツ②：当て方</div>
+    <div class="a">メーターの棒は<b>電池の端子に直接</b>当てます（抵抗の足やワニ口の先ではなく）。接触部分の抵抗まで内部抵抗に数えてしまうのを防げます。電池ホルダーやバネ端子も数十mΩあるので、低い電池を測るときは特に注意。VLは<b>つないで1〜2秒後</b>の値で統一しましょう（長くつなぐほど電圧はじわじわ下がり、抵抗も熱で値が変わります）。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">1/4W抵抗に定格以上流して大丈夫？</div>
+    <div class="a">4Vの電池に10Ωをつなぐと1本あたり1.6W＝1/4Wの約6倍。<b>連続では焼けますが、2〜3秒なら耐えます</b>（一般的な炭素皮膜・金属皮膜抵抗の短時間過負荷の規格は「定格電圧の2.5倍＝電力約6倍を5秒」）。ただし一瞬で熱くなるので素手で持たないこと。何本も測るなら<b>5Wのセメント抵抗（2.2〜4.7Ω）</b>を1本用意すると安全で楽です。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">充電状態と温度をそろえる</div>
+    <div class="a">内部抵抗は<b>残量が少ないとき・寒いとき</b>に大きくなります。電池どうしを比べるなら、<b>同じくらいの充電状態（できれば満充電〜半分）・室温</b>で測ってください。充電や放電の直後は電圧が落ち着いていないので、<b>30分ほど置いてから</b>V0を測ると安定します。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">データシートの値より大きく出るのは普通</div>
+    <div class="a">電池のデータシートに載っている内部抵抗は<b>交流1kHzで測った値</b>で、この直流負荷法より小さく出ます（新品18650の例で交流法 約36mΩ・直流負荷法 約110mΩという報告があります）。実際に機器を動かすときに効くのは<b>直流の値</b>なので、こちらのほうが実用的です。比べるときは必ず同じ測り方どうしで。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">内部抵抗と「容量」は別もの</div>
+    <div class="a">内部抵抗は「どれだけ大きな電流を取り出せるか」、容量（mAh）は「どれだけ長くもつか」。劣化すると両方悪くなることが多いですが、容量を知るには実際に放電して測る必要があります。内部抵抗が大きい電池でも、<b>リモコンや時計のような小電流の用途ならまだ使えます</b>。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">保護回路つき電池・電池パックの場合</div>
+    <div class="a">保護回路（数十mΩ）や配線・コネクタの抵抗も合わせて測ることになります。<b>機器から見た実力</b>としてはそれで正しい値です。直列パック（2S・3S）は全体を測るとセル数ぶん合算されるので、可能ならセルごとに測ると弱いセルを特定できます。</div>
+  </div>
+</div>
+
+<footer>
+  計算はすべてブラウザ内で完結します（送信なし）。判定は一般的な目安で、電池の品種・充電状態・温度で変わります。<br>
+  関連ページ: <a href="ohmGuide.html">オームの法則</a>／<a href="lipoPowerSim.html">リチウム電源降圧設計シミュレータ</a>／<a href="boostPowerSim.html">昇圧回路 設計シミュレータ</a>／<a href="powerPathSim.html">充電しながら使える電源シミュレータ</a><br>
+  @unyoooo ／ <a href="https://github.com/unyoooo/misc">汎用ブラウザツール置き場</a> — batteryIrCalc.html
+</footer>
+
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // base: 新品時の内部抵抗の目安[mΩ]（直流負荷法）、range: 一覧表に出す幅、itest: 測定で流してよい電流の目安[A]、
+  // v0: 種類を選んだときに入力例として入れる無負荷電圧[V]
+  const GROUPS = [
+    ['liCyl', 'リチウムイオン（円筒形）'],
+    ['liCoin', 'リチウムイオン（コイン形・充電式）'],
+    ['lipo', 'リチウムポリマー（Li-Po）'],
+    ['nimh', 'ニッケル水素'],
+    ['alk', 'アルカリ乾電池'],
+    ['other', 'その他'],
+  ];
+  const TYPES = {
+    li18650h: { group: 'liCyl', label: '18650 高容量タイプ（ノートPC・モバイルバッテリー等）', base: 80, range: '50〜110', cutoff: 3.0, iuse: 1, itest: 3,
+                note: '容量重視の品種は新品でも高め', v0: 4.05 },
+    li18650d: { group: 'liCyl', label: '18650 ハイドレイン（電動工具・掃除機等）', base: 30, range: '20〜40', cutoff: 3.0, iuse: 5, itest: 10,
+                note: '大電流用。もともと低い', v0: 4.05 },
+    li21700:  { group: 'liCyl', label: '21700（電動自転車・新しめのモバイルバッテリー等）', base: 35, range: '20〜50', cutoff: 3.0, iuse: 2, itest: 5,
+                note: '18650よりひと回り大きく、内部抵抗は低め', v0: 4.05 },
+    li18500:  { group: 'liCyl', label: '18500（18650より短い・長さ50mm）', base: 100, range: '60〜130', cutoff: 3.0, iuse: 1, itest: 2,
+                note: '容量は1100〜2000mAh程度', v0: 4.05 },
+    li14500:  { group: 'liCyl', label: '14500（単3サイズのリチウムイオン）', base: 120, range: '80〜160', cutoff: 3.0, iuse: 0.5, itest: 1.5,
+                note: '単3と同じ大きさだが3.7V。乾電池用の機器には入れない', v0: 4.05 },
+    li16340:  { group: 'liCyl', label: '16340（CR123Aサイズの充電池）', base: 180, range: '120〜250', cutoff: 3.0, iuse: 0.5, itest: 1,
+                note: '容量が小さいぶん高め', v0: 4.05 },
+    lir2032:  { group: 'liCoin', label: 'LIR2032（充電式コイン電池）', base: 600, range: '400〜700', cutoff: 3.0, iuse: 0.02, itest: 0.04,
+                note: '使い切りのCR2032とは別物。流せるのは40mA程度まで', v0: 4.05 },
+    lir2450:  { group: 'liCoin', label: 'LIR2450（充電式コイン電池）', base: 400, range: '300〜500', cutoff: 3.0, iuse: 0.05, itest: 0.2,
+                note: '流せるのは200mA程度まで', v0: 4.05 },
+    lipoS:    { group: 'lipo', label: 'Li-Po 小型（100〜300mAh）', base: 250, range: '150〜400', cutoff: 3.0, iuse: 0.1, itest: 0.3,
+                note: '容量が小さいほど高い。保護回路の抵抗も含まれる', v0: 4.05 },
+    lipoM:    { group: 'lipo', label: 'Li-Po 中型（500〜1000mAh）', base: 150, range: '80〜200', cutoff: 3.0, iuse: 0.5, itest: 1,
+                note: '保護回路の抵抗も含まれる', v0: 4.05 },
+    lipoL:    { group: 'lipo', label: 'Li-Po 大型（2000mAh以上）', base: 60, range: '30〜90', cutoff: 3.0, iuse: 1, itest: 2,
+                note: '容量が大きいほど低い', v0: 4.05 },
+    nimhAA:   { group: 'nimh', label: 'ニッケル水素 単3（eneloop等）', base: 80, range: '70〜100', cutoff: 1.0, iuse: 1, itest: 2,
+                note: '充電器の表示値とは測り方が違うので一致しない', v0: 1.35 },
+    nimhAAA:  { group: 'nimh', label: 'ニッケル水素 単4', base: 120, range: '80〜150', cutoff: 1.0, iuse: 0.5, itest: 1,
+                note: '単3より高め', v0: 1.35 },
+    alkAA:    { group: 'alk', label: 'アルカリ 単3', base: 150, range: '100〜150', cutoff: 0.9, iuse: 0.3, itest: 1,
+                note: '使うほど上がり、使い切り近くでは1Ωを超える', v0: 1.55 },
+    alkAAA:   { group: 'alk', label: 'アルカリ 単4', base: 250, range: '150〜300', cutoff: 0.9, iuse: 0.2, itest: 0.5,
+                note: '単3より高め。使うほど上がる', v0: 1.55 },
+    custom:   { group: 'other', label: 'その他（基準を自分で入力）', base: null, range: null, cutoff: null, iuse: null, itest: null, note: '', v0: null },
+  };
+  const DEFAULT_TYPE = 'li18650h';
+  const OVERLOAD_MAX = 6.25;   // 短時間過負荷の一般的な規格（定格電圧の2.5倍＝電力6.25倍・5秒）
+  const DV_TARGET = 30;        // 精度の目安：電圧差が最小表示の何倍あればよいか
+  const ITEST_MARGIN = 1.05;   // 試験電流の上限判定に持たせる余裕
+  const REC_OVERLOAD = 4;      // おすすめに出すのは抵抗の発熱が定格の何倍までか（規格上限6.25倍に対して余裕を取る）
+  const REC_SERIES = [1, 2.2, 3.3, 4.7, 10, 22, 33, 47, 100, 220, 330, 470, 1000];   // 手持ちにありそうな抵抗値[Ω]
+  const REC_N_MAX = 5;         // おすすめに出す並列本数の上限
+  const EX_FACTOR = 2.5;       // 入力例は「新品目安の何倍に劣化した電池」として作るか
+  const CEMENT_W = 5;          // セメント抵抗の定格[W]
+  const CEMENT_SERIES = [0.47, 1, 2.2, 3.3, 4.7, 10, 22, 47];   // 入手しやすい5Wセメント抵抗の値[Ω]
+  const CEMENT_N_MAX = 2;      // セメント抵抗で出す並列本数の上限
+  const CEMENT_LOAD = 0.7;     // セメント抵抗は定格の何割までで使うか（連続でも焼けない範囲）
+  const REC_MAX_NORMAL = 5;    // 選んだ定格での候補を何件まで出すか
+  const ALT_MIN_Q = 10;        // 2件目以降の候補に求める電圧差（最小表示の何倍以上か）
+
+  // 種類の選択肢と一覧表はTYPESから生成する（定義を1か所にまとめる）
+  {
+    const sel = $('batt');
+    GROUPS.forEach(([gid, gname]) => {
+      const og = document.createElement('optgroup');
+      og.label = gname;
+      Object.entries(TYPES).filter(([, t]) => t.group === gid).forEach(([key, t]) => {
+        const o = document.createElement('option');
+        o.value = key;
+        o.textContent = t.label;
+        if (key === DEFAULT_TYPE) o.selected = true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    $('typeBody').innerHTML = Object.values(TYPES).filter(t => t.base !== null).map(t =>
+      '<tr><td>' + t.label + '</td><td class="mono">' + t.range + ' mΩ</td><td class="mono">'
+      + (t.itest >= 1 ? t.itest + ' A' : (t.itest * 1000).toFixed(0) + ' mA') + ' まで</td><td>' + t.note + '</td></tr>'
+    ).join('');
+  }
+
+  // ===== 設定の保存・復元（URLパラメータ優先、なければlocalStorage） =====
+  const PAIR_IDS = ['iuse'];
+  const SINGLE_IDS = ['batt', 'base', 'v0', 'rval', 'rn', 'rwatt', 'vl', 'res', 'tol', 'cutoff'];
+  const LS_KEY = 'batteryIrCalc.settings';
+  let restoring = false;
+
+  function collectSettings() {
+    const s = {};
+    PAIR_IDS.forEach(id => { s[id] = $(id + 'N').value; });
+    SINGLE_IDS.forEach(id => { s[id] = $(id).value; });
+    return s;
+  }
+  function applySettings(s) {
+    if (!s) return;
+    restoring = true;
+    PAIR_IDS.forEach(id => {
+      const v = s[id];
+      if (v === undefined || v === '' || !Number.isFinite(parseFloat(v))) return;
+      $(id + 'N').value = v;
+      $(id).value = v;
+    });
+    SINGLE_IDS.forEach(id => {
+      const v = s[id];
+      if (v === undefined || v === '') return;
+      const el = $(id);
+      if (el.tagName === 'SELECT') {
+        if ([...el.options].some(o => o.value === String(v))) el.value = v;
+      } else {
+        el.value = v;
+      }
+    });
+    restoring = false;
+  }
+  function saveSettings() {
+    if (restoring) return;
+    const s = collectSettings();
+    try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (_) {}
+    // htmlpreview経由（?https://...）ではURL書き換えが例外になるうえプレビュー指定も壊すのでスキップ
+    if (/^\?https?:/i.test(location.search)) return;
+    try {
+      const q = new URLSearchParams(s).toString();
+      history.replaceState(null, '', location.pathname + '?' + q);
+    } catch (_) {}
+  }
+  function loadSettings() {
+    const q = new URLSearchParams(/^\?https?:/i.test(location.search) ? '' : location.search);
+    if ([...q.keys()].length > 0) {
+      const s = {};
+      for (const [k, v] of q) s[k] = v;
+      return s;
+    }
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  function bindPair(base, onChange) {
+    const r = $(base), n = $(base + 'N');
+    r.addEventListener('input', () => { n.value = r.value; onChange(); });
+    n.addEventListener('input', () => {
+      const v = parseFloat(n.value);
+      if (Number.isFinite(v)) { r.value = v; onChange(); }
+    });
+  }
+  function val(base) {
+    const v = parseFloat($(base + 'N').value);
+    return Number.isFinite(v) ? v : parseFloat($(base).value);
+  }
+  const num = id => parseFloat($(id).value);
+
+  // ===== 表示用フォーマット =====
+  function fmtOhm(ohm) {
+    if (!Number.isFinite(ohm)) return '--';
+    const m = ohm * 1000;
+    if (m >= 1000) return ohm.toFixed(2) + ' Ω';
+    return (m >= 100 ? m.toFixed(0) : +m.toFixed(1)) + ' mΩ';
+  }
+  function fmtA(a) {
+    if (!Number.isFinite(a)) return '--';
+    return a >= 1 ? a.toFixed(2) + ' A' : (a * 1000).toFixed(0) + ' mA';
+  }
+  function fmtW(w) {
+    if (!Number.isFinite(w)) return '--';
+    return w >= 1 ? w.toFixed(2) + ' W' : (w * 1000).toFixed(0) + ' mW';
+  }
+  function fmtLoadOhm(o) { return (o >= 10 ? o.toFixed(1) : o.toFixed(2)).replace(/\.?0+$/, '') + 'Ω'; }
+  function setChip(id, cls, text) {
+    const el = $(id);
+    el.className = 'state-chip ' + cls;
+    el.textContent = text;
+  }
+
+  // ===== 残量（充電状態）の推定 =====
+  // 無負荷電圧 → 残量%。[残量%, 電圧] の表を逆引きして線形補間する（目安）
+  const OCV = {
+    li:   [[0, 3.00], [5, 3.30], [10, 3.50], [20, 3.60], [40, 3.70], [60, 3.78], [80, 3.90], [100, 4.17]],
+    nimh: [[0, 1.00], [10, 1.15], [30, 1.22], [70, 1.25], [90, 1.30], [100, 1.42]],
+    alk:  [[0, 0.90], [10, 1.05], [20, 1.12], [40, 1.22], [60, 1.30], [80, 1.40], [100, 1.60]],
+  };
+  const CHEM = { liCyl: 'li', liCoin: 'li', lipo: 'li', nimh: 'nimh', alk: 'alk' };
+  const NIMH_LOW_V = 1.20;   // ニッケル水素は電圧が平坦で残量%が当てにならないため、電圧そのもので判定する
+  function socOf(chem, v) {
+    const pts = OCV[chem];
+    if (v <= pts[0][1]) return 0;
+    if (v >= pts[pts.length - 1][1]) return 100;
+    const k = pts.findIndex(p => v <= p[1]);
+    const [s0, v0] = pts[k - 1], [s1, v1] = pts[k];
+    return s0 + (s1 - s0) * (v - v0) / (v1 - v0);
+  }
+  // 残量が少なく、内部抵抗が高めに出てしまう状態か（アルカリは使い切りなので対象外）
+  function isSocLow(chem, v0, soc) {
+    if (soc === null) return false;
+    if (chem === 'li') return soc < 20;
+    if (chem === 'nimh') return v0 < NIMH_LOW_V;
+    return false;
+  }
+  // 基準比 → 判定（チップの色・文言）。記録リストでも同じ基準を使う
+  function judge(ratio) {
+    if (ratio <= 1.5) return { cls: 'chip-green', text: '◎ 良好（新品同等）', short: '◎ 良好' };
+    if (ratio <= 2) return { cls: 'chip-teal', text: '○ やや劣化（まだ使える）', short: '○ やや劣化' };
+    if (ratio <= 3) return { cls: 'chip-yellow', text: '△ 劣化（大電流は厳しい）', short: '△ 劣化' };
+    return { cls: 'chip-red', text: '✕ 寿命（小電流専用か交換）', short: '✕ 寿命' };
+  }
+
+  // ===== 内部抵抗の計算（入力 → 結果オブジェクト） =====
+  function measure() {
+    const v0 = num('v0'), vl = num('vl'), rval = num('rval');
+    const rn = Math.max(1, Math.round(num('rn')) || 1);
+    const watt = num('rwatt'), res = num('res'), tol = num('tol') / 100;
+    const base = Math.max(0.001, (num('base') || 0) / 1000);
+    const type = TYPES[$('batt').value] || TYPES.custom;
+    const chem = CHEM[type.group] || null;
+    const soc = chem && Number.isFinite(v0) && v0 > 0 ? socOf(chem, v0) : null;
+    const common = { v0, vl, rval, rn, watt, res, tol, base, itest: type.itest, group: type.group, chem, soc, socLow: isSocLow(chem, v0, soc) };
+    if (![v0, vl, rval].every(x => Number.isFinite(x) && x > 0)) return { ok: false, reason: 'empty', ...common };
+    const rtot = rval / rn;
+    const i = vl / rtot;
+    const dv = v0 - vl;
+    const pEach = vl * vl / rval;
+    const pRatio = pEach / watt;
+    const loaded = { ...common, rtot, i, dv, pEach, pRatio };
+    if (dv <= 0) return { ok: false, reason: 'nodrop', ...loaded };
+    const r = dv / i;
+    // 読み取り誤差：各測定が最小表示±1ぶんずれる最悪ケース＋抵抗の公差
+    const rMin = rtot * (1 - tol) * Math.max(0, dv - 2 * res) / (vl + res);
+    const rMax = vl - res > 0 ? rtot * (1 + tol) * (dv + 2 * res) / (vl - res) : Infinity;
+    return { ok: true, ...loaded, r, rMin, rMax, quality: dv / res, ratio: r / base };
+  }
+
+  // ===== おすすめの負荷抵抗 =====
+  // 新品目安の電池（内部抵抗 base[Ω]）を測ったと仮定し、「電池に無理のない電流」かつ
+  // 「抵抗の発熱が定格の REC_OVERLOAD 倍まで」の組み合わせから用途別に選ぶ
+  // 抵抗値×並列本数の全組み合わせについて、新品目安の電池につないだときの電流・電圧差・発熱を見積もる
+  function loadCandidates(series, nMax, v0, base, watt) {
+    return series.flatMap(rval =>
+      Array.from({ length: nMax }, (_, k) => k + 1).map(rn => {
+        const rtot = rval / rn;
+        const vl = v0 * rtot / (rtot + base);
+        const pEach = vl * vl / rval;
+        return { rval, rn, watt, i: vl / rtot, dv: v0 - vl, pEach, pRatio: pEach / watt };
+      })
+    );
+  }
+  const byDv = (a, b) => b.dv - a.dv || a.rn - b.rn;
+  const byFewest = (a, b) => a.rn - b.rn || b.dv - a.dv;
+  // 十分な精度（電圧差が最小表示のDV_TARGET倍）が出る中で本数が最少のもの。届かなければ差が最大のもの
+  function pickMain(cands, res) {
+    const enough = cands.filter(c => c.dv >= DV_TARGET * res);
+    return { pick: enough.length ? [...enough].sort(byFewest)[0] : [...cands].sort(byDv)[0], reached: enough.length > 0 };
+  }
+  // 抵抗値ごとに「その値ならこの本数」という最良の組み合わせを1つずつ選び、使いやすい順に並べる
+  // （十分な精度が出るものを先に、その中では本数の少ない順。届かないものは差の大きい順）
+  function rankByValue(cands, res) {
+    const groups = cands.reduce((acc, c) => acc.set(c.rval, [...(acc.get(c.rval) || []), c]), new Map());
+    return [...groups.values()].map(g => pickMain(g, res)).sort((a, b) =>
+      (b.reached - a.reached) || (a.reached ? byFewest(a.pick, b.pick) : byDv(a.pick, b.pick)));
+  }
+  const altTag = c => '候補・' + (c.pRatio <= 1 ? '熱くならない' : (c.rn === 1 ? '1本で済む' : '別の抵抗値'));
+  // 返り値：ふつうの抵抗の候補（先頭が⭐おすすめ）のあとに、セメント抵抗の候補が続く
+  function recommendLoads(v0, base, itest, watt, res) {
+    if (![v0, base, watt, res].every(x => Number.isFinite(x) && x > 0)) return [];
+    const safeForCell = c => itest === null || c.i <= itest * ITEST_MARGIN;
+    const usable = c => c.dv >= ALT_MIN_Q * res;   // 別候補として出す最低限の電圧差
+    const picks = [];
+    const add = (c, tag, extra) => {
+      if (c && !picks.some(p => p.rval === c.rval && p.rn === c.rn && p.watt === c.watt)) picks.push({ ...c, tag, ...extra });
+    };
+
+    // セメント抵抗の候補：定格のCEMENT_LOAD倍以内に収まるものだけを、使いやすい順に。
+    // 電池の上限が分からない「その他」では、必要な精度が出る1本のうち電流の小さいものを先頭にする
+    const cementRanked = () => {
+      const cem = loadCandidates(CEMENT_SERIES, CEMENT_N_MAX, v0, base, CEMENT_W).filter(c => c.pRatio <= CEMENT_LOAD && safeForCell(c));
+      const ranked = cem.length ? rankByValue(cem, res) : [];
+      const gentle = ranked.filter(x => x.reached && x.pick.rn === 1).sort((a, b) => a.pick.i - b.pick.i);
+      return { cem, ranked: itest === null && gentle.length ? [...gentle, ...ranked.filter(x => !gentle.includes(x))] : ranked };
+    };
+    // 先頭を⭐おすすめにして、抵抗値の違う候補を REC_MAX_NORMAL 件まで並べる
+    const addList = (cands, ranked, cement) => {
+      if (!ranked.length) return;
+      const main = ranked[0];
+      const extra = cement ? { cement: true } : undefined;
+      const tagOf = c => (cement ? '候補・' + (c.rn === 1 ? '1本で済む' : '別の抵抗値') : altTag(c));
+      add(main.pick, '⭐ おすすめ' + (cement ? '（🛡 定格内で安全）' : '') + (main.reached ? '' : '（この電池で出せる最大の差）'), extra);
+      const alts = ranked.slice(1).map(x => x.pick).filter(usable);
+      const single = cands.filter(c => c.rn === 1).sort(byDv)[0];
+      const most = [...cands].sort(byDv)[0];
+      // ふつうの抵抗だけ：定格内で使える（熱くならない）組み合わせも候補に入れる
+      const cool = cement ? null : cands.filter(c => c.pRatio <= 1 && usable(c)).sort(byDv)[0];
+      // 電池の上限が分からない「その他」では、大電流になる「もっと正確に」は出さない
+      const wantMost = itest !== null && most.dv >= main.pick.dv * 1.3;
+      [
+        [alts[0], alts[0] && tagOf(alts[0])],
+        [alts[1], alts[1] && tagOf(alts[1])],
+        [single && usable(single) ? single : null, '候補・1本で済む'],
+        [wantMost ? most : null, '候補・もっと正確に'],
+        [alts[2], alts[2] && tagOf(alts[2])],
+        [cool, '候補・熱くならない'],
+      ].forEach(([c, tag]) => { if (picks.length < REC_MAX_NORMAL) add(c, tag, extra); });
+    };
+
+    if (watt === CEMENT_W) {
+      // --- 定格でセメント抵抗を選んでいるとき：候補はすべてセメント抵抗 ---
+      const { cem, ranked } = cementRanked();
+      addList(cem, ranked, true);
+    } else {
+      // --- ふつうの抵抗：選んだ定格で、抵抗値の違う候補を並べる ---
+      const cands = loadCandidates(REC_SERIES, REC_N_MAX, v0, base, watt).filter(c => c.pRatio <= REC_OVERLOAD && safeForCell(c));
+      addList(cands, cands.length ? rankByValue(cands, res) : [], false);
+      // 最後にセメント抵抗を「いちばん安全」として1件だけ添える（1/4W抵抗で足りるほど小電力なら出さない）
+      const safest = cementRanked().ranked.map(x => x.pick).find(c => c.pEach > 0.25);
+      add(safest, '🛡 いちばん安全（5Wセメント抵抗）', { cement: true });
+    }
+    return picks;
+  }
+  function renderRecs(m) {
+    const type = TYPES[$('batt').value] || TYPES.custom;
+    const v0 = Number.isFinite(m.v0) && m.v0 > 0 ? m.v0 : type.v0;
+    const recs = recommendLoads(v0, m.base, m.itest, m.watt, m.res);
+    const cementMode = m.watt === CEMENT_W;
+    $('recBtns').innerHTML = recs.length
+      ? recs.map(c => {
+          const q = c.dv / m.res;
+          const mark = q >= DV_TARGET ? '◎' : (q >= 10 ? '○' : '△');
+          return '<button class="btn btn-rec" data-load="' + c.rval + ',' + c.rn + ',' + c.watt + '">'
+            + '<span class="rtag">' + c.tag + '</span>'
+            + fmtLoadOhm(c.rval) + ' × ' + c.rn + '本' + (c.rn > 1 ? '並列' : '') + (c.cement ? '（5W）' : '')
+            + '<span class="rinfo">' + fmtA(c.i) + '・差 約' + (c.dv * 1000).toFixed(0) + 'mV ' + mark + '・発熱 定格の' + (c.pRatio < 0.05 ? '0.1倍未満' : c.pRatio.toFixed(1) + '倍') + '</span>'
+            + '</button>';
+        }).join('')
+      : '<span class="note" style="margin:0; align-self:center;">' + (cementMode
+          ? 'この電池は流してよい電流が小さく、セメント抵抗では合う値がありません。定格を1/4Wにしてください。'
+          : '条件に合う組み合わせが見つかりません。抵抗の定格を上げてみてください。') + '</span>';
+    const cementPct = (CEMENT_LOAD * 100).toFixed(0);
+    $('recNote').innerHTML = '<b>手持ちの抵抗値に合う候補を選んでください</b>（押すと抵抗値・本数が下の欄に入ります）。'
+      + '数字は新品目安の電池を測った場合の見込みで、<b>劣化していれば差はもっと大きく出ます</b>。'
+      + '「電池に無理のない電流」かつ「抵抗の発熱が定格の' + (cementMode ? cementPct + '%' : REC_OVERLOAD + '倍') + 'まで」の範囲から選んでいます。'
+      + 'メーターの最小表示を変えると、候補も変わります。'
+      + (cementMode
+        ? '<br>🛡 <b>セメント抵抗（5W）を定格内で使う</b>候補だけを出しています。焼ける心配がなく、いちばん安全な測り方です。'
+        : (recs.some(c => c.cement)
+          ? '<br>🛡 最後の1件は<b>セメント抵抗（5W）</b>です。定格の' + cementPct + '%以内で使える値なので焼ける心配がなく、いちばん安全です（押すと定格も5Wに切り替わります）。'
+          : '<br>🛡 この電池は流す電流が小さく、<b>普通の1/4W抵抗でも定格内に収まる</b>ので、セメント抵抗は不要です。'))
+      + (m.itest === null ? '<br>※「その他」は電池に流してよい電流が分からないため、<b>電池側の上限は考慮していません</b>。' : '');
+    // いま入力されている抵抗（値・本数・定格）と一致する候補を強調
+    document.querySelectorAll('[data-load]').forEach(btn => {
+      const [rval, rn, watt] = btn.dataset.load.split(',').map(Number);
+      btn.classList.toggle('active', rval === m.rval && rn === m.rn && watt === m.watt);
+    });
+  }
+
+  // 種類に合わせた入力例（基準値・おすすめ抵抗・EX_FACTOR倍に劣化した電池を測ったときの値）を入れる
+  function applyTypeExample(key) {
+    const t = TYPES[key];
+    if (!t || t.base === null) return;
+    $('base').value = t.base;
+    $('cutoff').value = t.cutoff;
+    $('iuse').value = $('iuseN').value = t.iuse;
+    $('v0').value = t.v0;
+    // いまの定格で合う候補がなければ（コイン電池にセメント抵抗など）、1/4Wの候補に切り替える
+    const rec = recommendLoads(t.v0, t.base / 1000, t.itest, num('rwatt'), num('res'))[0]
+      || recommendLoads(t.v0, t.base / 1000, t.itest, 0.25, num('res'))[0];
+    if (!rec) return;
+    $('rval').value = rec.rval;
+    $('rn').value = rec.rn;
+    $('rwatt').value = rec.watt;
+    const rtot = rec.rval / rec.rn;
+    $('vl').value = (t.v0 * rtot / (rtot + t.base / 1000 * EX_FACTOR)).toFixed(2);
+  }
+
+  // ===== 使用時の電圧降下 =====
+  function sag(m) {
+    const iuse = Math.max(0, val('iuse'));
+    const cutoff = num('cutoff');
+    if (!m.ok) return { ok: false, iuse, cutoff };
+    const drop = iuse * m.r;
+    const vt = m.v0 - drop;
+    return {
+      ok: true, iuse, cutoff, drop, vt,
+      vtNew: m.v0 - iuse * m.base,
+      imax: Number.isFinite(cutoff) ? Math.max(0, (m.v0 - cutoff) / m.r) : NaN,
+      heat: iuse * iuse * m.r,
+      waste: m.v0 > 0 ? Math.min(1, drop / m.v0) : 0,
+    };
+  }
+
+  function renderMeasure(m) {
+    // 抵抗まわり（負荷時電圧が入っていれば表示できる）
+    if (m.rtot !== undefined) {
+      $('oRtot').textContent = fmtLoadOhm(m.rtot) + '（' + fmtLoadOhm(m.rval) + ' × ' + m.rn + '本）';
+      $('oI').childNodes[0].textContent = fmtA(m.i) + ' ';
+      if (m.itest === null) setChip('chipI', 'chip-teal', '－');
+      else if (m.i <= m.itest * ITEST_MARGIN) setChip('chipI', 'chip-green', '◎ 電池に無理なし');
+      else if (m.i <= m.itest * 2) setChip('chipI', 'chip-yellow', '△ この電池には大きめ');
+      else setChip('chipI', 'chip-red', '✕ この電池には大きすぎ');
+      $('oP').childNodes[0].textContent = fmtW(m.pEach) + ' ';
+      $('oPratio').textContent = '定格の ' + m.pRatio.toFixed(1) + ' 倍';
+      if (m.pRatio <= 1) setChip('chipP', 'chip-green', '◎ つなぎっぱなしでもOK');
+      else if (m.pRatio <= OVERLOAD_MAX) setChip('chipP', 'chip-yellow', '△ 2〜3秒だけ');
+      else setChip('chipP', 'chip-red', '✕ 焼ける恐れ');
+    } else {
+      ['oRtot', 'oPratio'].forEach(id => { $(id).textContent = '--'; });
+      $('oI').childNodes[0].textContent = '-- ';
+      $('oP').childNodes[0].textContent = '-- ';
+      setChip('chipI', 'chip-teal', '－');
+      setChip('chipP', 'chip-teal', '－');
+    }
+
+    // 精度よく測るための負荷の目安（内部抵抗の見込み＝測定値、なければ新品目安）
+    // 上限 rTarget：これ以下なら電圧差が十分出る／下限 rLimit：これ以上なら電池に無理がない
+    const rRef = m.ok && m.r > 0 ? m.r : m.base;
+    const vRef = Number.isFinite(m.vl) && m.vl > 0 ? m.vl : m.v0;
+    if (Number.isFinite(vRef) && vRef > 0 && Number.isFinite(m.rval) && m.rval > 0) {
+      const iNeed = DV_TARGET * m.res / rRef;
+      const rTarget = vRef / iNeed;
+      const rLimit = m.itest !== null ? vRef / m.itest : 0;
+      if (rLimit > rTarget) {
+        // 精度に必要な電流が電池の上限を超える：上限いっぱいで測るのが最善
+        const nBest = Math.floor(m.rval / rLimit);
+        $('oRecR').textContent = '合成 ' + fmtLoadOhm(rLimit) + ' 以上（電池の上限 ' + fmtA(m.itest) + '）';
+        $('oRecN').textContent = (nBest >= 1 ? fmtLoadOhm(m.rval) + ' を ' + Math.min(nBest, 20) + ' 本まで' : fmtLoadOhm(rLimit) + ' 以上の抵抗に')
+          + '（差は約' + (m.itest * rRef * 1000).toFixed(0) + 'mV止まり）';
+      } else {
+        const nMin = Math.max(1, Math.ceil(m.rval / rTarget));
+        const nMax = rLimit > 0 ? Math.floor(m.rval / rLimit) : 20;
+        $('oRecR').textContent = '合成 ' + (rLimit > 0 ? fmtLoadOhm(rLimit) + ' 〜 ' : '') + fmtLoadOhm(rTarget) + (rLimit > 0 ? '' : ' 以下');
+        if (nMax < 1) $('oRecN').textContent = '小さすぎる → ' + fmtLoadOhm(rLimit) + ' 以上の抵抗に';
+        else if (nMin > 20) $('oRecN').textContent = 'もっと小さい抵抗が必要';
+        else if (nMin >= nMax) $('oRecN').textContent = fmtLoadOhm(m.rval) + ' を ' + Math.min(nMin, nMax) + ' 本';
+        else $('oRecN').textContent = fmtLoadOhm(m.rval) + ' を ' + nMin + '〜' + Math.min(nMax, 20) + ' 本並列';
+      }
+    } else {
+      $('oRecR').textContent = '--';
+      $('oRecN').textContent = '--';
+    }
+
+    if (!m.ok) {
+      $('oR').textContent = '--';
+      $('oRatio').textContent = '';
+      $('oRange').textContent = '--';
+      $('oDv').childNodes[0].textContent = (m.dv !== undefined ? (m.dv * 1000).toFixed(0) + ' mV' : '--') + ' ';
+      setChip('chipR', 'chip-yellow', m.reason === 'nodrop' ? '測り直し' : '入力待ち');
+      setChip('chipQ', m.reason === 'nodrop' ? 'chip-red' : 'chip-teal', m.reason === 'nodrop' ? '✕ 下がっていない' : '－');
+      $('note').innerHTML = m.reason === 'nodrop'
+        ? '<b>負荷時の電圧（VL）が無負荷電圧（V0）以上になっています。</b>抵抗をつなぐと電圧は必ず少し下がるので、'
+          + '①と②を逆に入力していないか、抵抗がちゃんと電池に接触していたかを確認して測り直してください。'
+        : '①無負荷電圧、つないだ抵抗、②負荷時電圧を入力すると内部抵抗を計算します。';
+      return;
+    }
+
+    $('oR').textContent = fmtOhm(m.r);
+    $('oRatio').textContent = '新品目安（' + fmtOhm(m.base) + '）の ' + m.ratio.toFixed(1) + ' 倍';
+    $('oRange').textContent = fmtOhm(m.rMin) + ' 〜 ' + fmtOhm(m.rMax);
+    $('oDv').childNodes[0].textContent = (m.dv * 1000).toFixed(m.res < 0.001 ? 1 : 0) + ' mV ';
+
+    const j = judge(m.ratio);
+    setChip('chipR', j.cls, j.text);
+
+    if (m.quality >= 50) setChip('chipQ', 'chip-green', '◎ しっかり測れている');
+    else if (m.quality >= 20) setChip('chipQ', 'chip-teal', '○ 測れている');
+    else if (m.quality >= 5) setChip('chipQ', 'chip-yellow', '△ 差が小さく誤差大');
+    else setChip('chipQ', 'chip-red', '✕ 差が小さすぎる');
+
+    const isAlk = m.group === 'alk';
+    let note;
+    if (m.quality < 5) {
+      note = '<b>電圧の差が' + (m.dv * 1000).toFixed(0) + 'mVしかなく、メーターの最小表示（' + (m.res * 1000).toFixed(m.res < 0.001 ? 1 : 0)
+        + 'mV）の' + m.quality.toFixed(0) + '倍しかありません。</b>この結果は当てになりません（誤差の範囲: ' + fmtOhm(m.rMin) + '〜' + fmtOhm(m.rMax) + '）。'
+        + '<b>抵抗を小さくするか並列の本数を増やして</b>、もっと電流を流してください（右の「精度よく測れる負荷の目安」参照）。'
+        + (m.ratio <= 1.5 ? '差がほとんど出ないこと自体は、<b>内部抵抗が低い＝元気な電池</b>のサインでもあります。' : '');
+    } else if (m.ratio > 3) {
+      note = '<b>内部抵抗は' + fmtOhm(m.r) + 'で、新品目安の' + m.ratio.toFixed(1) + '倍</b>です。'
+        + (isAlk ? 'アルカリ電池は使うほど内部抵抗が上がるので、<b>残量がかなり減っている</b>状態です。'
+                 : '「使うと一気に電圧が下がる」原因はこれです。モーター・LEDライト・無線機器のような電流を食う用途には向きません。')
+        + 'リモコンや時計など小電流の用途ならまだ使えます。下の「実際に使うと」で、流したい電流での電圧を確認できます。';
+    } else if (m.ratio > 2) {
+      note = '<b>内部抵抗は' + fmtOhm(m.r) + '（新品目安の' + m.ratio.toFixed(1) + '倍）で、劣化が進んでいます。</b>'
+        + '小〜中電流なら使えますが、大きな電流を流すと電圧降下と発熱が目立ちます。一般に「新品の2倍」が交換を考える目安です。';
+    } else if (m.ratio > 1.5) {
+      note = '内部抵抗は<b>' + fmtOhm(m.r) + '</b>（新品目安の' + m.ratio.toFixed(1) + '倍）。やや劣化していますが、まだ普通に使える範囲です。';
+    } else {
+      note = '内部抵抗は<b>' + fmtOhm(m.r) + '</b>で新品目安と同等。<b>元気な電池です。</b>'
+        + 'それでも機器で電圧が下がる場合は、電池ホルダーの接点・配線・コネクタの抵抗を疑ってください。';
+    }
+    if (m.quality >= 5 && m.quality < 20) {
+      note += '<br>※電圧差がやや小さく、誤差の幅が広め（' + fmtOhm(m.rMin) + '〜' + fmtOhm(m.rMax) + '）です。並列本数を増やすともっと正確になります。';
+    }
+    if (m.socLow && m.ratio > 1.5) {
+      note += '<br><b style="color:#f9e2af;">⚠ 無負荷電圧が' + m.v0.toFixed(2) + 'Vと低く、残量が少ない状態です。</b>'
+        + '残量が少ないと内部抵抗は高めに出るので、<b>劣化ではなく残量不足のせいかもしれません</b>。充電してから測り直すと正確に判定できます。';
+    }
+    if (m.itest !== null && m.i > m.itest * ITEST_MARGIN) {
+      note += '<br><b style="color:#f38ba8;">⚠ この電池に' + fmtA(m.i) + 'は大きすぎます（流してよい目安は' + fmtA(m.itest) + 'まで）。</b>'
+        + '電池を傷めるので、<b>抵抗値を大きく</b>（合成' + fmtLoadOhm(m.vl / m.itest) + '以上に）して測り直してください。';
+    }
+    if (m.pRatio > OVERLOAD_MAX) {
+      note += '<br><b style="color:#f38ba8;">⚠ 抵抗1本に定格の' + m.pRatio.toFixed(1) + '倍（' + fmtW(m.pEach) + '）かかっています。</b>'
+        + '短時間でも焼損の恐れがあります。もっと大きい抵抗値を多数並列にするか、ワット数の大きい抵抗を使ってください。';
+    } else if (m.pRatio > 1) {
+      note += '<br>※抵抗1本あたり定格の' + m.pRatio.toFixed(1) + '倍の電力です。<b>つなぐのは2〜3秒だけ</b>にして、熱くなるので素手で触らないでください。';
+    }
+    $('note').innerHTML = note;
+  }
+
+  function renderSag(m, s) {
+    if (!s.ok) {
+      ['oDrop', 'oVtNew', 'oImax', 'oHeat', 'oWaste'].forEach(id => { $(id).textContent = '--'; });
+      $('oVt').childNodes[0].textContent = '-- ';
+      setChip('chipSag', 'chip-teal', '－');
+      $('sagNote').innerHTML = '上で内部抵抗が計算されると、ここに使用時の電圧が表示されます。';
+      return;
+    }
+    $('oVt').childNodes[0].textContent = Math.max(0, s.vt).toFixed(2) + ' V ';
+    $('oDrop').textContent = s.drop.toFixed(2) + ' V（' + fmtA(s.iuse) + ' × ' + fmtOhm(m.r) + '）';
+    $('oVtNew').textContent = s.vtNew.toFixed(2) + ' V（降下 ' + (s.iuse * m.base).toFixed(2) + ' V）';
+    $('oImax').textContent = Number.isFinite(s.imax) ? fmtA(s.imax) : '--';
+    $('oHeat').textContent = fmtW(s.heat);
+    $('oWaste').textContent = (s.waste * 100).toFixed(0) + ' %';
+
+    const hasCut = Number.isFinite(s.cutoff);
+    const dropPct = m.v0 > 0 ? s.drop / m.v0 : 0;
+    if (hasCut && s.vt <= s.cutoff) setChip('chipSag', 'chip-red', '✕ カットオフ以下');
+    else if (dropPct <= 0.05) setChip('chipSag', 'chip-green', '◎ ほぼ下がらない');
+    else if (dropPct <= 0.10) setChip('chipSag', 'chip-teal', '○ 許容範囲');
+    else setChip('chipSag', 'chip-yellow', '△ 大きく下がる');
+
+    let note;
+    if (hasCut && s.vt <= s.cutoff) {
+      note = '<b>' + fmtA(s.iuse) + '流すと端子電圧が' + Math.max(0, s.vt).toFixed(2) + 'Vまで下がり、カットオフ（' + s.cutoff.toFixed(2) + 'V）を割ります。</b>'
+        + 'いまの充電状態でもこの電流は取り出せません。この電池で流せるのは<b>' + fmtA(s.imax) + 'まで</b>です'
+        + '（新品目安の電池なら同じ電流で' + s.vtNew.toFixed(2) + 'V）。';
+    } else if (dropPct > 0.10) {
+      note = fmtA(s.iuse) + '流すと<b>' + s.drop.toFixed(2) + 'V下がって' + s.vt.toFixed(2) + 'V</b>になります。動きはしますが、'
+        + '残量が減って電圧が下がってくると早めにカットオフに届くため、<b>使える時間が短くなります</b>。電池の中で' + fmtW(s.heat) + 'が熱になっています。';
+    } else {
+      note = fmtA(s.iuse) + '流しても電圧降下は<b>' + s.drop.toFixed(2) + 'V</b>（' + s.vt.toFixed(2) + 'V）で、この用途なら問題なく使えます。'
+        + (hasCut ? 'カットオフまで流せる最大電流の目安は' + fmtA(s.imax) + 'です。' : '');
+    }
+    $('sagNote').innerHTML = note;
+  }
+
+  function renderSchematic(m) {
+    $('svgV0').textContent = Number.isFinite(m.v0) ? m.v0.toFixed(2) + ' V' : '-- V';
+    $('svgVL').textContent = Number.isFinite(m.vl) ? m.vl.toFixed(2) + ' V' : '-- V';
+    $('svgR').textContent = m.rtot !== undefined ? 'R ' + fmtLoadOhm(m.rtot) : 'R';
+    $('svgI').textContent = m.i !== undefined ? 'I = ' + fmtA(m.i).replace(' ', '') : 'I';
+    const rTxt = m.ok ? 'r = ' + fmtOhm(m.r).replace(' ', '') : 'r 内部抵抗';
+    $('svgRint1').textContent = rTxt;
+    $('svgRint2').textContent = rTxt;
+  }
+
+  // ===== グラフ（電流 vs 端子電圧） =====
+  function setupCanvas(cv) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return null;   // レイアウト未確定時は描かない
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return { c, w, h };
+  }
+  let last = null;
+  function drawChart() {
+    const cx = setupCanvas($('viChart'));
+    if (!cx || !last) return;
+    const { c, w, h } = cx;
+    const { m, s } = last;
+    if (!m.ok || !s.ok) {
+      c.fillStyle = '#585b70'; c.font = '14px "Segoe UI", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('測定値を入力するとグラフが描かれます', w / 2, h / 2);
+      return;
+    }
+    const padL = 48, padR = 16, padT = 30, padB = 40;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const hasCut = Number.isFinite(s.cutoff) && s.cutoff > 0 && s.cutoff < m.v0;
+    const iMax = Math.max(s.iuse * 2, 0.2);
+    const vTop = m.v0 * 1.03;
+    const vBot = hasCut ? Math.max(0, s.cutoff - (m.v0 - s.cutoff) * 0.35) : Math.max(0, m.v0 * 0.6);
+    const x = i => padL + i / iMax * pw;
+    const y = v => padT + (1 - (v - vBot) / (vTop - vBot)) * ph;
+
+    c.font = '11px Consolas, monospace'; c.textBaseline = 'middle';
+    c.strokeStyle = '#313244'; c.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) {
+      const v = vBot + (vTop - vBot) * k / 4;
+      c.beginPath(); c.moveTo(padL, y(v)); c.lineTo(w - padR, y(v)); c.stroke();
+      c.fillStyle = '#a6adc8'; c.textAlign = 'right'; c.fillText(v.toFixed(2) + 'V', padL - 5, y(v));
+    }
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let k = 0; k <= 4; k++) {
+      const i = iMax * k / 4;
+      c.fillStyle = '#a6adc8';
+      c.fillText(i >= 1 || iMax >= 2 ? i.toFixed(1) + 'A' : (i * 1000).toFixed(0) + 'mA', x(i), h - padB + 6);
+    }
+    c.textBaseline = 'bottom';
+    c.fillText('← 流す電流 →', padL + pw / 2, h - 3);
+    c.textBaseline = 'middle';
+
+    c.save();
+    c.beginPath(); c.rect(padL, padT, pw, ph); c.clip();
+    if (hasCut) {
+      c.strokeStyle = '#f38ba8'; c.setLineDash([5, 4]); c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(padL, y(s.cutoff)); c.lineTo(w - padR, y(s.cutoff)); c.stroke();
+    }
+    // 新品目安
+    c.strokeStyle = '#a6e3a1'; c.setLineDash([6, 4]); c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(x(0), y(m.v0)); c.lineTo(x(iMax), y(m.v0 - iMax * m.base)); c.stroke();
+    // この電池
+    c.strokeStyle = '#f38ba8'; c.setLineDash([]); c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(x(0), y(m.v0)); c.lineTo(x(iMax), y(m.v0 - iMax * m.r)); c.stroke();
+    // 使いたい電流
+    c.strokeStyle = '#fab387'; c.setLineDash([3, 3]); c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(x(s.iuse), padT); c.lineTo(x(s.iuse), padT + ph); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#f38ba8'; c.beginPath(); c.arc(x(s.iuse), y(s.vt), 4.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#a6e3a1'; c.beginPath(); c.arc(x(s.iuse), y(s.vtNew), 4, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    if (hasCut) {
+      c.fillStyle = '#f38ba8'; c.textAlign = 'right';
+      c.fillText('カットオフ ' + s.cutoff.toFixed(2) + 'V', w - padR - 4, y(s.cutoff) - 9);
+    }
+    // 凡例（プロット領域の外・上部）
+    c.fillStyle = '#f38ba8'; c.textAlign = 'left';
+    c.fillText('― この電池（' + fmtOhm(m.r).replace(' ', '') + '）', padL, 14);
+    c.fillStyle = '#a6e3a1'; c.textAlign = 'right';
+    c.fillText('- - 新品目安（' + fmtOhm(m.base).replace(' ', '') + '）', w - padR, 14);
+  }
+
+  // ===== 残量の表示 =====
+  function socText(chem, soc) {
+    if (soc === null) return '--';
+    return '約' + (Math.round(soc / 5) * 5) + '%' + (chem === 'nimh' ? '（参考）' : '');
+  }
+  function renderSoc(m) {
+    $('oSoc').textContent = socText(m.chem, m.soc);
+    if (m.soc === null) { setChip('chipSoc', 'chip-teal', m.chem ? '－' : '－ この種類は推定なし'); return; }
+    if (m.chem === 'li') {
+      if (m.v0 < 3.0) setChip('chipSoc', 'chip-red', '✕ 過放電ぎみ（2.5V未満は使わない）');
+      else if (m.soc < 20) setChip('chipSoc', 'chip-yellow', '△ 残量少（内部抵抗が高めに出る）');
+      else if (m.soc < 40) setChip('chipSoc', 'chip-teal', '○ やや少なめ');
+      else setChip('chipSoc', 'chip-green', '◎ 測定に適した状態');
+    } else if (m.chem === 'nimh') {
+      if (m.v0 < NIMH_LOW_V) setChip('chipSoc', 'chip-yellow', '△ 残量少（内部抵抗が高めに出る）');
+      else setChip('chipSoc', 'chip-green', '◎ 測定に適した状態');
+    } else {
+      if (m.soc < 20) setChip('chipSoc', 'chip-yellow', '△ 残りわずか');
+      else if (m.soc < 40) setChip('chipSoc', 'chip-teal', '○ 減っている');
+      else setChip('chipSoc', 'chip-green', '◎ まだ十分');
+    }
+  }
+
+  // ===== 用途別の判定 =====
+  // i: 一定電流[A]の負荷、p/eta: 昇圧などで一定電力[W]を取り出す負荷（eta=変換効率）
+  const USES = {
+    li: [
+      { name: 'BLEビーコン・時計・センサー', sub: 'ピーク約15mA', i: 0.015 },
+      { name: 'マイコン単体（無線なし）', sub: '約50mA', i: 0.05 },
+      { name: 'ESP32のWi-Fi送信', sub: 'ピーク約0.5A', i: 0.5 },
+      { name: '昇圧して5V／0.5A（USB小物）', sub: '2.5W・変換効率90%として', p: 2.5, eta: 0.9 },
+      { name: '昇圧して5V／1A（スマホ充電など）', sub: '5W・変換効率90%として', p: 5, eta: 0.9 },
+      { name: '小型モーター・サーボ', sub: '約1A', i: 1 },
+      { name: '高輝度LEDライト', sub: '約2A', i: 2 },
+      { name: '電動工具・ドローンなど', sub: '約10A', i: 10 },
+    ],
+    cell: [
+      { name: 'リモコン・時計', sub: '約10mA', i: 0.01 },
+      { name: 'LEDライト・ラジオ', sub: '約0.1A', i: 0.1 },
+      { name: 'ワイヤレスマウス・ゲームコントローラ', sub: '約0.3A', i: 0.3 },
+      { name: '2本直列を昇圧して5V／0.5A', sub: '1本あたり1.25W・変換効率85%として', p: 1.25, eta: 0.85 },
+      { name: 'モーター付きのおもちゃ', sub: '約1.5A', i: 1.5 },
+      { name: 'デジカメ・ストロボ', sub: '約2A', i: 2 },
+    ],
+  };
+  // 内部抵抗 r[Ω] の電池でその用途を動かしたときの電流・端子電圧と判定
+  function useVerdict(use, v0, r, cutoff, itest) {
+    let i;
+    if (use.i !== undefined) {
+      i = use.i;
+    } else {
+      // 一定電力：I = P/(η×(V0 − I×r)) を解く。解がなければ電圧が保てない
+      const pin = use.p / use.eta;
+      const disc = v0 * v0 - 4 * r * pin;
+      if (disc < 0) return { i: NaN, vt: NaN, cls: 'chip-red', text: '✕ 電圧が保てず動かせない' };
+      i = r > 1e-9 ? (v0 - Math.sqrt(disc)) / (2 * r) : pin / v0;
+    }
+    const vt = v0 - i * r;
+    const out = { i, vt };
+    // 電池の目安電流の2倍を超えたら不可、目安を少し超える程度なら「動くが負担が大きい」扱い
+    if (itest !== null && i > itest * 2) return { ...out, cls: 'chip-red', text: '✕ この電池には大電流すぎ' };
+    if (Number.isFinite(cutoff) && vt <= cutoff) return { ...out, cls: 'chip-red', text: '✕ カットオフ以下に下がる' };
+    if (itest !== null && i > itest * ITEST_MARGIN) return { ...out, cls: 'chip-yellow', text: '△ この電池には大きめの電流' };
+    const dropPct = (v0 - vt) / v0;
+    if (dropPct <= 0.05) return { ...out, cls: 'chip-green', text: '◎ 余裕で使える' };
+    if (dropPct <= 0.10) return { ...out, cls: 'chip-teal', text: '○ 使える' };
+    return { ...out, cls: 'chip-yellow', text: '△ 動くが電圧降下が大きい' };
+  }
+  function renderUses(m, s) {
+    if (!m.ok) {
+      $('useBody').innerHTML = '<tr><td colspan="5" style="color:#a6adc8;">測定値を入力すると、用途ごとの判定が表示されます。</td></tr>';
+      $('useIntro').innerHTML = '測った内部抵抗をもとに、<b>よくある用途でこの電池が使えるか</b>を一覧にします。';
+      return;
+    }
+    const uses = USES[m.chem === 'li' || (m.chem === null && m.v0 > 2.5) ? 'li' : 'cell'];
+    const rows = uses.map(u => ({ u, mine: useVerdict(u, m.v0, m.r, s.cutoff, m.itest), fresh: useVerdict(u, m.v0, m.base, s.cutoff, m.itest) }));
+    const chip = v => '<span class="state-chip ' + v.cls + '">' + v.text + '</span>';
+    $('useBody').innerHTML = rows.map(({ u, mine, fresh }) =>
+      '<tr' + (Number.isFinite(mine.i) ? ' data-usei="' + mine.i.toFixed(3) + '"' : '') + '>'
+      + '<td>' + u.name + '<span class="tsub">' + u.sub + '</span></td>'
+      + '<td class="tval">' + (Number.isFinite(mine.i) ? fmtA(mine.i) : '--') + '</td>'
+      + '<td class="tval">' + (Number.isFinite(mine.vt) ? Math.max(0, mine.vt).toFixed(2) + ' V<span class="tsub">降下 ' + Math.abs(m.v0 - mine.vt).toFixed(2) + ' V</span>' : '--') + '</td>'
+      + '<td>' + chip(mine) + '</td><td>' + chip(fresh) + '</td></tr>'
+    ).join('');
+    const count = cls => rows.filter(x => x.mine.cls === cls).length;
+    const okN = count('chip-green') + count('chip-teal');
+    const lost = rows.filter(x => x.mine.cls === 'chip-red' && x.fresh.cls !== 'chip-red').map(x => x.u.name);
+    $('useIntro').innerHTML = 'この電池（内部抵抗<b>' + fmtOhm(m.r) + '</b>・いま' + m.v0.toFixed(2) + 'V）で、' + rows.length + '件のうち'
+      + '<b>問題なく使えるのは' + okN + '件</b>、電圧降下が大きいのが' + count('chip-yellow') + '件、使えないのが' + count('chip-red') + '件です。'
+      + (lost.length ? '<br><b>新品目安の電池なら使えるのに、この電池では使えない用途：</b>' + lost.join('、') : '');
+  }
+
+  // ===== 測定の記録 =====
+  const LOG_KEY = 'batteryIrCalc.log';
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const flashTimers = {};
+  // メッセージ欄に一定時間だけ文言を出す（rest: 消えたあとに戻す文言）
+  function flash(id, html, rest) {
+    $(id).innerHTML = html;
+    clearTimeout(flashTimers[id]);
+    flashTimers[id] = setTimeout(() => { $(id).innerHTML = rest || ''; }, 4000);
+  }
+  function loadLog() {
+    try {
+      const a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(e => e && Number.isFinite(e.r)) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  let logList = loadLog();
+  let logSort = 'r';
+  // 保存に失敗してもページ内の一覧は使い続けられるようにし、失敗したことは伝える
+  function persistLog() {
+    try {
+      localStorage.setItem(LOG_KEY, JSON.stringify(logList));
+      return true;
+    } catch (_) {
+      flash('logListMsg', '⚠ ブラウザに保存できませんでした（このページを閉じると記録は消えます）');
+      return false;
+    }
+  }
+  function fmtStamp(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function renderLog() {
+    document.querySelectorAll('[data-logsort]').forEach(b => b.classList.toggle('active', b.dataset.logsort === logSort));
+    if (!logList.length) {
+      $('logBody').innerHTML = '<tr><td colspan="7" style="color:#a6adc8;">まだ記録がありません。上で測定値を入力して「📒 記録に追加」を押してください。</td></tr>';
+      return;
+    }
+    const curType = $('batt').value;
+    const curBase = Math.max(0.001, (num('base') || 0) / 1000);
+    const byR = [...logList].sort((a, b) => a.r - b.r);
+    const rank = new Map(byR.map((e, k) => [e.id, k + 1]));
+    const rMaxAll = byR[byR.length - 1].r;
+    const bestOfType = byR.reduce((acc, e) => (acc[e.type] === undefined ? { ...acc, [e.type]: e.r } : acc), {});
+    const sameTypeCount = logList.reduce((acc, e) => ({ ...acc, [e.type]: (acc[e.type] || 0) + 1 }), {});
+    const list = logSort === 'r' ? byR : [...logList].sort((a, b) => String(a.t).localeCompare(String(b.t)));
+    $('logBody').innerHTML = list.map(e => {
+      const live = e.type === curType;
+      const ratio = live ? e.r / curBase : e.ratio;
+      const j = judge(ratio);
+      const vsBest = e.r / bestOfType[e.type];
+      const typeLabel = (TYPES[e.type] || TYPES.custom).label.replace(/（.*$/, '');
+      return '<tr>'
+        + '<td class="tval">' + rank.get(e.id) + '</td>'
+        + '<td><b>' + esc(e.name) + '</b><span class="tsub">' + esc(typeLabel) + '・' + fmtStamp(e.t) + '</span></td>'
+        + '<td><span class="tval">' + fmtOhm(e.r) + '</span>'
+        + '<div class="rbar"><span class="' + j.cls.replace('chip-', 'bar-') + '" style="width:' + Math.max(4, e.r / rMaxAll * 100).toFixed(0) + '%"></span></div>'
+        + (sameTypeCount[e.type] > 1 ? '<span class="tsub">' + (vsBest < 1.005 ? '同じ種類の中でいちばん良い' : 'いちばん良い電池の' + vsBest.toFixed(1) + '倍') + '</span>' : '')
+        + '</td>'
+        + '<td><span class="state-chip ' + j.cls + '">' + j.short + '</span><span class="tsub">基準の' + ratio.toFixed(1) + '倍' + (live ? '' : '（記録時）') + '</span></td>'
+        + '<td class="tval">' + e.v0.toFixed(2) + ' V<span class="tsub">' + (e.soc === null || e.soc === undefined ? '' : '残量 ' + socText(CHEM[(TYPES[e.type] || {}).group], e.soc)) + '</span></td>'
+        + '<td>' + fmtLoadOhm(e.rval) + ' × ' + e.rn + '本<span class="tsub">' + e.v0.toFixed(3).replace(/0$/, '') + ' → ' + e.vl.toFixed(3).replace(/0$/, '') + ' V</span></td>'
+        + '<td><button class="btn btn-sm" data-logact="base" data-id="' + esc(e.id) + '">基準にする</button> '
+        + '<button class="btn btn-sm" data-logact="load" data-id="' + esc(e.id) + '">呼び出す</button> '
+        + '<button class="btn btn-sm" data-logact="del" data-id="' + esc(e.id) + '">削除</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+  function logCsv() {
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const head = ['名前', '種類', '内部抵抗[mΩ]', '誤差範囲 下[mΩ]', '誤差範囲 上[mΩ]', '記録時の基準[mΩ]', '基準比', '無負荷電圧[V]', '負荷時電圧[V]', '抵抗[Ω]', '並列本数', '定格[W]', '残量の目安[%]', '記録日時'];
+    const mohm = x => (Number.isFinite(x) ? (x * 1000).toFixed(1) : '');
+    const rows = [...logList].sort((a, b) => a.r - b.r).map(e => [
+      e.name, (TYPES[e.type] || TYPES.custom).label, mohm(e.r), mohm(e.rMin), mohm(e.rMax), mohm(e.base), e.ratio.toFixed(2),
+      e.v0, e.vl, e.rval, e.rn, e.watt, e.soc === null || e.soc === undefined ? '' : Math.round(e.soc), e.t,
+    ]);
+    return String.fromCharCode(0xFEFF) + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+  }
+
+  function update() {
+    const m = measure();
+    const s = sag(m);
+    last = { m, s };
+    renderMeasure(m);
+    renderSoc(m);
+    renderRecs(m);
+    renderSag(m, s);
+    renderUses(m, s);
+    renderSchematic(m);
+    renderLog();
+    drawChart();
+    saveSettings();
+  }
+
+  // ===== イベント =====
+  $('batt').addEventListener('change', () => {
+    applyTypeExample($('batt').value);
+    update();
+  });
+  SINGLE_IDS.filter(id => id !== 'batt').forEach(id => $(id).addEventListener('input', update));
+  PAIR_IDS.forEach(b => bindPair(b, update));
+  // おすすめボタンは描画のたびに作り直すので、クリックは親でまとめて受ける
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-load]');
+    if (!btn) return;
+    const [rval, rn, watt] = btn.dataset.load.split(',');
+    $('rval').value = rval;
+    $('rn').value = rn;
+    $('rwatt').value = watt;
+    update();
+  });
+
+  // --- 基準にする（いまの測定値）---
+  const BASE_MSG_REST = $('baseMsg').innerHTML;
+  const setBase = ohm => { $('base').value = +(ohm * 1000).toFixed(1); };
+  $('btnUseAsBase').addEventListener('click', () => {
+    const m = last && last.m;
+    if (!m || !m.ok) { flash('baseMsg', '先に①②の測定値を入力してください', BASE_MSG_REST); return; }
+    setBase(m.r);
+    update();
+    flash('baseMsg', '基準を <b>' + fmtOhm(m.r) + '</b> にしました（この電池が1.0倍になります）', BASE_MSG_REST);
+  });
+
+  // --- 用途の行を押す → 使いたい電流に反映 ---
+  $('useBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-usei]');
+    if (!tr) return;
+    $('iuse').value = $('iuseN').value = tr.dataset.usei;
+    update();
+  });
+
+  // --- 測定の記録 ---
+  const LOG_MSG_REST = $('logMsg').innerHTML;
+  $('btnLogAdd').addEventListener('click', () => {
+    const m = last && last.m;
+    if (!m || !m.ok) { flash('logMsg', '測定値がそろっていないので記録できません', LOG_MSG_REST); return; }
+    const name = $('logName').value.trim() || '電池' + (logList.length + 1);
+    logList = [...logList, {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name, type: $('batt').value, v0: m.v0, vl: m.vl, rval: m.rval, rn: m.rn, watt: m.watt,
+      r: m.r, rMin: m.rMin, rMax: Number.isFinite(m.rMax) ? m.rMax : null, base: m.base, ratio: m.ratio, soc: m.soc,
+      t: new Date().toISOString(),
+    }];
+    const saved = persistLog();
+    $('logName').value = '';
+    renderLog();
+    flash('logMsg', '「' + esc(name) + '」を記録しました（' + fmtOhm(m.r) + '・全' + logList.length + '件）'
+      + (saved ? '' : '※保存は失敗') + ' <a href="#logSection">一覧へ ↓</a>', LOG_MSG_REST);
+  });
+  $('logName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogAdd').click(); });
+  $('logBody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-logact]');
+    if (!btn) return;
+    const entry = logList.find(x => x.id === btn.dataset.id);
+    if (!entry) return;
+    if (btn.dataset.logact === 'del') {
+      logList = logList.filter(x => x.id !== entry.id);
+      persistLog();
+      renderLog();
+    } else if (btn.dataset.logact === 'base') {
+      setBase(entry.r);
+      update();
+      flash('logListMsg', '「' + esc(entry.name) + '」の ' + fmtOhm(entry.r) + ' を基準にしました');
+    } else {
+      // 呼び出し：種類のchangeイベントは起こさず（入力例で上書きされるため）、値だけ戻す。
+      // 基準欄は、種類が変わるときだけ記録時の値に戻す（同じ種類なら自分で決めた基準を保つ）
+      if (TYPES[entry.type] && $('batt').value !== entry.type) {
+        $('batt').value = entry.type;
+        setBase(entry.base);
+        $('cutoff').value = TYPES[entry.type].cutoff !== null ? TYPES[entry.type].cutoff : $('cutoff').value;
+      }
+      $('v0').value = entry.v0;
+      $('vl').value = entry.vl;
+      $('rval').value = entry.rval;
+      $('rn').value = entry.rn;
+      if ([...$('rwatt').options].some(o => parseFloat(o.value) === entry.watt)) $('rwatt').value = entry.watt;
+      update();
+      flash('logListMsg', '「' + esc(entry.name) + '」の測定値を入力欄に戻しました');
+    }
+  });
+  document.querySelectorAll('[data-logsort]').forEach(b => b.addEventListener('click', () => {
+    logSort = b.dataset.logsort;
+    renderLog();
+  }));
+  $('btnLogCsv').addEventListener('click', () => {
+    if (!logList.length) { flash('logListMsg', '記録がありません'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([logCsv()], { type: 'text/csv' }));
+    a.download = 'battery_ir_log.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('btnLogClear').addEventListener('click', () => {
+    if (!logList.length) { flash('logListMsg', '記録がありません'); return; }
+    if (!window.confirm('記録を' + logList.length + '件すべて消します。元に戻せません。よろしいですか？')) return;
+    logList = [];
+    persistLog();
+    renderLog();
+  });
+
+  applyTypeExample(DEFAULT_TYPE);
+  const DEFAULTS = collectSettings();
+  $('btnResetAll').addEventListener('click', () => {
+    applySettings(DEFAULTS);
+    try { localStorage.removeItem(LS_KEY); } catch (_) {}
+    update();
+  });
+  window.addEventListener('resize', drawChart);
+  window.addEventListener('load', drawChart);
+
+  applySettings(loadSettings());
+  update();
+})();
+</script>
+</body>
+</html>
