@@ -1325,19 +1325,30 @@
     });
     restoring = false;
   }
+  // htmlpreview経由（?https://github.com/...）では、URLの「?」以降がプレビューするファイルの指定に使われている。
+  // そこに設定を書くと表示が壊れるので、その場合は「#」以降（ハッシュ）に設定を入れる
+  const VIA_PREVIEW = /^\?https?:/i.test(location.search);
   function saveSettings() {
     if (restoring) return;
     const s = collectSettings();
     try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (_) {}
-    // htmlpreview経由（?https://...）ではURL書き換えが例外になるうえプレビュー指定も壊すのでスキップ
-    if (/^\?https?:/i.test(location.search)) return;
+    // 必ず絶対URLで書き換える：htmlpreviewが差し込む<base>のせいで、相対URLだと別オリジン扱いになり例外になる。
+    // URL共有はおまけ機能なので、失敗しても以降の処理（グラフ描画）は止めない
     try {
-      history.replaceState(null, '', location.pathname + '?' + new URLSearchParams(s).toString());
+      const q = new URLSearchParams(s).toString();
+      const noHash = location.href.split('#')[0];
+      history.replaceState(null, '', VIA_PREVIEW ? noHash + '#' + q : noHash.split('?')[0] + '?' + q);
     } catch (_) {}
   }
+  // URLに入っている設定を取り出す。設定の項目名が1つも無ければ設定ではないのでnull
+  function settingsFromUrl() {
+    const q = new URLSearchParams(VIA_PREVIEW ? location.hash.replace(/^#/, '') : location.search);
+    const known = ['mode', 'ntcNone', ...PAIR_IDS, ...SINGLE_IDS];
+    return [...q.keys()].some(k => known.includes(k)) ? Object.fromEntries(q) : null;
+  }
   function loadSettings() {
-    const q = new URLSearchParams(/^\?https?:/i.test(location.search) ? '' : location.search);
-    if ([...q.keys()].length > 0) { const s = {}; for (const [k,v] of q) s[k] = v; return s; }
+    const fromUrl = settingsFromUrl();
+    if (fromUrl) return fromUrl;
     try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) { return null; }
   }
   function bindPair(base, onChange) {
@@ -2317,15 +2328,27 @@
     $('iin').value = $('iinN').value = b.dataset.iin;
     update();
   }));
-  document.querySelectorAll('.explink').forEach(a => a.addEventListener('click', e => {
+  // ※解説リンク: 該当項目までスクロールして一瞬ハイライト。注記の中に後から作られるリンクもあるので親でまとめて受ける。
+  // htmlpreviewはリンク先を「//htmlpreview.github.io/?…#explVb」の形に書き換えるので、「#」以降だけを使う
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.explink');
+    if (!a) return;
     e.preventDefault();
-    const item = document.querySelector(a.getAttribute('href'))?.closest('.guide-item');
+    const id = (a.getAttribute('href') || '').split('#').pop();
+    const item = id ? document.getElementById(id)?.closest('.guide-item') : null;
     if (!item) return;
     item.scrollIntoView({ behavior: 'smooth', block: 'center' });
     item.classList.remove('flash');
     void item.offsetWidth;
     item.classList.add('flash');
-  }));
+  });
+  // 「#」以降だけを書き換えて移動した場合はページが読み直されないので、ここで設定を取り込む
+  window.addEventListener('hashchange', () => {
+    const fromUrl = VIA_PREVIEW ? settingsFromUrl() : null;
+    if (!fromUrl) return;
+    applySettings(fromUrl);
+    update();
+  });
   $('btnCopyBom').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(bomText()); $('bomMsg').textContent = 'コピーしました'; }
     catch (_) { $('bomMsg').textContent = 'コピーできませんでした（表を選択して手動コピーしてください）'; }
