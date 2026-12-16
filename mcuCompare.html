@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイコン比較表</title>
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  h1 { color: #89b4fa; margin-top: 0; }
+  h2 { color: #89b4fa; border-bottom: 2px solid #45475a; padding-bottom: 6px; margin-top: 40px; }
+  a { color: #89b4fa; }
+  .lead {
+    background: #313244;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-left: 4px solid #f9e2af;
+    margin-bottom: 20px;
+  }
+  .lead b { color: #f9e2af; }
+  code, .mono { font-family: "Consolas", monospace; background: #11111b; padding: 1px 6px; border-radius: 4px; color: #a6e3a1; }
+
+  .panel { background: #181825; border: 1px solid #45475a; border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+
+  .btn { background: #11111b; color: #cdd6f4; border: 1px solid #585b70; border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: bold; }
+  .btn:hover { border-color: #89b4fa; }
+  .btn.active { border-color: #a6e3a1; color: #a6e3a1; background: #1c2a1e; }
+  .btn-sm { padding: 2px 10px; font-size: 12px; }
+  .btn-chip { font-size: 14px; padding: 6px 12px; }
+  .btn.dim { opacity: 0.32; }
+  .btn.dim.active { opacity: 0.75; }
+  .pick-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .pick-row .plabel { color: #a6adc8; font-size: 12px; font-weight: bold; min-width: 118px; }
+  #listTable tbody tr.dim td { opacity: 0.4; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; align-items: center; }
+  .btn:disabled, .btn:disabled:hover { opacity: 0.45; cursor: default; border-color: #585b70; }
+  .preset-row .plabel { color: #a6adc8; font-size: 12px; font-weight: bold; }
+
+  .note-dyn { color: #cdd6f4; font-size: 14px; margin-top: 10px; background: #232334; border-radius: 6px; padding: 10px 12px; border-left: 3px solid #94e2d5; }
+  .note-dyn b { color: #94e2d5; }
+  .note { color: #a6adc8; font-size: 13px; margin-top: 6px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 14px; }
+  th, td { border: 1px solid #45475a; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #181825; color: #89b4fa; }
+  tbody tr:nth-child(even) td { background: #232334; }
+
+  /* 一覧表 */
+  #listTable { min-width: 1080px; }
+  #listTable th { white-space: nowrap; cursor: pointer; user-select: none; }
+  #listTable th.nosort { cursor: default; }
+  #listTable th .arrow { color: #f9e2af; margin-left: 3px; }
+  #listTable tbody tr { cursor: pointer; }
+  #listTable tbody tr:hover td { background: #2f2f45; }
+  #listTable tbody tr.sel td { background: #1c2a1e; }
+  #listTable td.ck { text-align: center; width: 38px; }
+  #listTable input[type=checkbox] { width: 17px; height: 17px; accent-color: #a6e3a1; cursor: pointer; }
+  .cname { font-weight: bold; color: #cdd6f4; white-space: nowrap; }
+  .vline { display: block; font-size: 12px; line-height: 1.5; padding: 2px 0; border-top: 1px dashed #313244; }
+  .vline:first-child { border-top: none; }
+  .vline b { color: #f9e2af; font-family: Consolas, monospace; }
+  .tsub { display: block; color: #a6adc8; font-size: 12px; font-weight: normal; }
+  .tval { font-family: Consolas, monospace; color: #f9e2af; font-weight: bold; white-space: nowrap; }
+  .fam { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .pill { display: inline-block; font-size: 11px; font-weight: bold; padding: 0 8px; border-radius: 999px; border: 1px solid; margin: 1px 3px 1px 0; white-space: nowrap; }
+  .p-wifi { color: #89b4fa; border-color: #89b4fa; background: #1b2233; }
+  .p-bt { color: #cba6f7; border-color: #cba6f7; background: #241c33; }
+  .p-thread { color: #94e2d5; border-color: #94e2d5; background: #1c2a28; }
+  .p-none { color: #6c7086; border-color: #45475a; }
+  .unv { color: #fab387; font-weight: bold; margin-left: 2px; cursor: help; }
+  .none { color: #6c7086; }
+
+  /* 比較表 */
+  #cmpTable { min-width: 560px; }
+  #cmpTable th.grp { background: #11111b; color: #f9e2af; font-size: 13px; }
+  #cmpTable td.lbl { color: #a6adc8; font-size: 13px; font-weight: bold; width: 190px; min-width: 150px; background: #181825; }
+  #cmpTable th.chip { min-width: 170px; vertical-align: top; }
+  #cmpTable th.chip .cmaker { display: block; color: #a6adc8; font-size: 12px; font-weight: normal; }
+  #cmpTable tr.diff td.lbl { color: #f9e2af; border-left: 3px solid #f9e2af; }
+  #cmpTable td.best { background: #1c2a1e !important; }
+  #cmpTable td.best .tval { color: #a6e3a1; }
+  .bar { height: 5px; background: #313244; border-radius: 3px; margin-top: 5px; }
+  .bar span { display: block; height: 100%; border-radius: 3px; background: #89b4fa; }
+  td.best .bar span { background: #a6e3a1; }
+  .yes { color: #a6e3a1; font-weight: bold; }
+  .no { color: #6c7086; }
+
+  .pkg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin: 12px 0; }
+  .pkg-card { background: #232334; border-radius: 8px; padding: 12px 14px; border-left: 3px solid #89b4fa; }
+  .pkg-card h3 { margin: 0 0 2px; color: #f9e2af; font-size: 17px; }
+  .pkg-card h3 small { color: #a6adc8; font-size: 12px; font-weight: normal; margin-left: 6px; }
+  .pkg-card svg { display: block; width: 100%; max-width: 280px; height: auto; background: #11111b; border: 1px solid #45475a; border-radius: 8px; margin: 8px 0; }
+  .pkg-card svg text, #pkgScale text { font-family: "Segoe UI", "Yu Gothic UI", sans-serif; }
+  .pkg-card .desc { font-size: 14px; margin-bottom: 6px; }
+  .pkg-card dl { margin: 0; font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+  .pkg-card dt { color: #a6adc8; font-weight: bold; white-space: nowrap; }
+  .pkg-card dd { margin: 0; }
+  #pkgScale { display: block; width: 100%; max-width: 760px; height: auto; background: #11111b; border: 1px solid #45475a; border-radius: 8px; padding: 8px; margin: 8px 0; }
+  .guide { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .guide-item { background: #232334; border-radius: 8px; padding: 12px 14px; border-left: 3px solid #a6e3a1; }
+  .guide-item .q { color: #f9e2af; font-weight: bold; }
+  .guide-item .a { font-size: 14px; }
+
+  footer { margin-top: 48px; color: #a6adc8; font-size: 13px; border-top: 1px solid #45475a; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1 style="margin-bottom:4px;">🔎 マイコン比較表</h1>
+<div style="color:#a6adc8; font-size:15px; margin-bottom:16px;">ESP32・CH32・Pico・Arduino… 機能とスペックを横並びで比べる</div>
+
+<div class="lead">
+  電子工作でよく使われるマイコン<b id="chipCount">--</b>機種のスペックを1つの表にまとめました。
+  <b>機種名を押すと横並びで比較</b>でき、<b>機能で絞り込む</b>こともできます（違いのある項目を強調）。
+  <div style="margin-top:8px; font-size:13px;">
+    絞り込みや選んだ機種は<b>自動保存</b>されます。URLにも入るので、そのURLをコピーすれば同じ比較を共有できます。
+    <button class="btn btn-sm" id="btnResetAll" style="margin-left:8px;">最初の状態に戻す</button>
+  </div>
+</div>
+
+<h2>🧩 機種を選ぶ</h2>
+<div class="panel">
+  <div class="note" style="margin-top:0;">比べたい機種を押してください（4機種まで）。もう一度押すと外れます。選ぶと、すぐ下に比較が出ます。</div>
+  <div id="chipPicker"></div>
+  <div class="note-dyn" id="pickInfo" style="margin-top:0;"></div>
+</div>
+
+<h2 id="cmpSection">⚖️ 比較</h2>
+<div class="panel">
+  <div class="preset-row">
+    <button class="btn btn-sm" id="btnDiffOnly">違う項目だけ表示</button>
+    <button class="btn btn-sm" id="btnCmpClear">比較を空にする</button>
+    <span class="note" id="cmpMsg" style="margin:0;"></span>
+  </div>
+  <div class="note-dyn" id="cmpInfo" style="margin-top:0;"></div>
+  <div class="table-wrap">
+    <table id="cmpTable">
+      <thead id="cmpHead"></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b style="color:#f9e2af;">黄色の線</b>＝機種によって違う項目。<b style="color:#a6e3a1;">緑</b>＝その項目でいちばん有利な値（クロック・メモリ・ピン数は大きいほう、消費電流は小さいほう）。
+    棒は選んだ機種の中での相対的な大きさです。<span class="unv">?</span> は公式資料で確認できていない値です。
+    パッケージ名（QFN・DIPなど）の形は <a href="#pkgSection" data-jump="pkgSection">パッケージの種類 ↓</a> に図があります。
+  </div>
+</div>
+
+<h2 id="listSection">📋 全機種の一覧表</h2>
+<div class="panel">
+  <div class="preset-row">
+    <span class="plabel">機能で絞る:</span>
+    <span id="filterRow" style="display:contents;"></span>
+  </div>
+  <div class="preset-row">
+    <button class="btn btn-sm" id="btnFilterClear" data-filterclear="1">✕ 絞り込みを解除</button>
+  </div>
+  <div class="note-dyn" id="listInfo" style="margin-top:0;"></div>
+  <div class="table-wrap">
+    <table id="listTable">
+      <thead><tr id="listHead"></tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    <b>見出しを押すと並べ替え</b>（もう一度押すと逆順）。<b>行を押しても比較に追加</b>できます。絞り込み中は、当てはまらない機種が下に薄く表示されます。
+    名前に「WROOM」と付く4機種は<b>モジュールとしての値</b>、それ以外は<b>チップ単体の値</b>です（開発ボードやモジュールに載ると、使えるピン数やフラッシュ容量が変わります）。
+  </div>
+</div>
+
+<h2 id="pkgSection">📦 パッケージの種類（形と大きさ）</h2>
+<div class="panel">
+  <div class="note-dyn" style="margin-top:0;">
+    同じマイコンでも、外形（<b>パッケージ</b>）が何種類か用意されています。名前の<b>数字はピンの数</b>で、<b>QFN-20なら20ピンのQFN</b>、<b>DIP8なら8ピンのDIP</b>です。
+    形によって「ブレッドボードにさせるか」「自分ではんだ付けできるか」が大きく変わります。
+  </div>
+  <div class="pkg-grid" id="pkgGrid"></div>
+
+  <b style="color:#89b4fa; display:block; margin-top:18px;">同じ縮尺で並べた大きさ比べ</b>
+  <svg id="pkgScale" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="note">
+    すべて同じ縮尺です（1円玉は直径20mm）。寸法は本体の代表的な値で、メーカーや品種によって少し違います。
+    実物の大きさは、基板を設計するときに必ず各機種のデータシートの外形図で確認してください。
+  </div>
+
+  <div class="guide" style="margin-top:14px;">
+    <div class="guide-item">
+      <div class="q">名前の読み方</div>
+      <div class="a">うしろの数字がピン数です。頭に付く文字は主に薄さや小ささを表し、<b>T</b>＝Thin（薄い）、<b>L</b>＝Low-profile（低い）、<b>S</b>＝Shrink／Small（小さい・細い）、<b>V・W</b>＝さらに薄い、<b>P</b>＝Plastic（樹脂製）。たとえばTSSOPは「薄くて小さいSOP」、SPDIPは「幅の狭いDIP」です。細かい呼び名はメーカーごとに揺れがあります。</div>
+    </div>
+    <div class="guide-item">
+      <div class="q">ブレッドボードで使いたいとき（変換基板）</div>
+      <div class="a">DIP以外は足の間隔が細かく、そのままではブレッドボードにさせません。SOP・TSSOP・QFP・QFNを<b>2.54mm間隔のピンに引き出す「変換基板」</b>が部品店で売られているので、それにはんだ付けして使います。パッケージ名とピン数（例：TSSOP20用）を合わせて選びます。</div>
+    </div>
+    <div class="guide-item">
+      <div class="q">QFNの裏にある大きな電極</div>
+      <div class="a">QFNの裏面中央にある四角い電極は<b>放熱パッド</b>で、ほとんどの機種でGNDを兼ねています。ここをはんだ付けしないと、動作が不安定になったり無線の性能が落ちたりします。こて先が届かないので、基板側に穴をあけて裏からはんだを流すか、ホットエアやリフローで付けます。</div>
+    </div>
+    <div class="guide-item">
+      <div class="q">細かいはんだ付けを避ける方法（モジュール・開発ボード）</div>
+      <div class="a">ESP32などは、チップ・フラッシュ・アンテナを小さな基板に載せた<b>モジュール</b>（ふちの半円形の電極を手はんだできる）や、ピンヘッダまで付いた<b>開発ボード</b>（XIAO、Raspberry Pi Pico、Pro Microなど）で買うのがふつうです。QFNのチップを自分ではんだ付けする必要はありません。</div>
+    </div>
+  </div>
+</div>
+
+<h2>💡 用語のかんたん解説</h2>
+<div class="guide">
+  <div class="guide-item">
+    <div class="q">CPUコア（Xtensa / RISC-V / Arm / AVR）</div>
+    <div class="a">マイコンの頭脳の種類です。ArduinoやMicroPythonで書くぶんには違いをほとんど意識しません。<b>コア数</b>が2つあると、Wi-Fiの処理と自分のプログラムを別々のコアで動かせるので、通信しながら重い処理をするときに有利です。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">クロック・FPU</div>
+    <div class="a"><b>クロック（MHz）</b>は計算の速さの目安。LEDやセンサーを扱うだけなら数十MHzで十分で、画面描画・音声・暗号化などで差が出ます。<b>FPU</b>は小数の計算を専用回路で行うしくみで、無い機種でも小数は使えますが、計算が何倍も遅くなります。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">フラッシュとRAM、「外付け」とは</div>
+    <div class="a"><b>フラッシュ</b>はプログラムを保存する場所、<b>RAM</b>は動作中の作業机です。ESP32やRP2040はチップの中にフラッシュを持たず、<b>外付けのフラッシュIC</b>を使います。モジュールや開発ボードには最初から載っている（4MBなど）ので、ボードを買うぶんには気にしなくて大丈夫です。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">ESPの型番の読み方（N16R8 など）とPSRAM</div>
+    <div class="a">ESP系は同じ名前でも<b>フラッシュとPSRAMの容量違い</b>で品種がたくさんあり、型番の末尾で見分けます。
+      例：<b>ESP32-S3-WROOM-1-N16R8</b> ＝ フラッシュ16MB＋PSRAM 8MB。
+      <b>N</b>＝ふつうの温度品（85℃まで）、<b>H</b>＝高温品（105℃まで）で、続く数字が<b>フラッシュのMB</b>。<b>R＋数字</b>＝<b>PSRAMのMB</b>。<b>V</b>＝メモリの電源が1.8Vの品種。
+      モジュール名に<b>U</b>が付くもの（WROOM-1U・32UE・02UC）は、基板アンテナの代わりに<b>アンテナをつなぐ端子</b>が付いた品種です。
+      チップ単体では <b>ESP32-C3FH4</b> のように書き、<b>F</b>＝フラッシュ内蔵（H/N と数字の意味は同じ）、<b>F</b>がなければフラッシュは外付けです。
+      <b>PSRAM</b>はプログラムから使える追加のRAMで、画像・音声・大きなデータを扱うときに効きます。内蔵RAM（数百KB）で足りる工作なら、PSRAMなしの品種で問題ありません。
+      なお、PSRAMが8MB以上の品種（R8・R16V）は使える温度が65℃までに下がるなど、例外もあります。比較表の「品種」の行に、機種ごとの一覧があります。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">動作電圧と「5Vで動く」</div>
+    <div class="a">多くのマイコンは<b>3.3V</b>で動き、5Vをピンに入れると壊れます。<b>5Vで動く</b>機種（CH32V003やATmega328Pなど）は、5Vのセンサー・リレー・LEDテープとレベル変換なしでつなげるのが利点です。USBの5Vをそのまま電源にできるので、部品も減ります。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">USBの違い（USBシリアル専用とネイティブUSB）</div>
+    <div class="a">「USBあり」でも中身は2種類あります。<b>USBシリアル専用</b>（ESP32-C3など）は書き込みとシリアル通信ができるだけ。<b>USB機器を自作できる</b>機種（ESP32-S3、RP2040など）は、パソコンに<b>キーボード・マウス・MIDI機器</b>として認識させられます。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">Wi-Fi 4 と Wi-Fi 6、BLE と Bluetooth Classic</div>
+    <div class="a">マイコン用途では<b>Wi-Fi 4でも速度は十分</b>です。Wi-Fi 6は混雑に強く、電池機器の省電力機能が使えます。<b>BLE</b>はスマホ連携やセンサー向けの省電力な通信。イヤホンのように音声を飛ばす<b>Bluetooth Classic</b>は、対応している機種がごく一部（初代ESP32など）に限られます。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">Thread / Zigbee / Matter</div>
+    <div class="a">スマートホーム機器どうしが網の目状につながる省電力な無線です（規格名はIEEE 802.15.4）。<b>Matter</b>対応のセンサーやスイッチを自作したいときに必要で、対応機種はESP32-C6・ESP32-H2・nRF52840などです。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">スリープ時の電流</div>
+    <div class="a">電池で動かすときにいちばん効く数字です。ほとんどの時間を眠って過ごす機器では、<b>10µAなら単3電池2本で何年も</b>もちます。ただしこの値はチップ単体のもので、開発ボードは電源ICやLEDのせいで何十倍も電流を食うことがあります。電池機器はボード選びも重要です。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">8bitマイコン（AVR・PIC）とDIPパッケージ</div>
+    <div class="a">計算の速さやメモリは32bitに遠く及びませんが、<b>足が太くてブレッドボードに直接させるDIP品がある</b>、<b>5Vで動く</b>、<b>スリープ電流がきわめて小さい</b>、という扱いやすさが強みです。LEDやスイッチ、センサー1〜2個の制御なら今でも十分で、8ピンの小さな品種は「ちょっとした回路を1個で置き換える」用途に向きます。</div>
+  </div>
+  <div class="guide-item">
+    <div class="q">ADC・DAC・タッチ</div>
+    <div class="a"><b>ADC</b>は電圧を数値として読む機能（可変抵抗・温度・電池電圧など）で、ビット数が大きいほど細かく読めます。<b>DAC</b>は逆に数値から電圧を出す機能で、音や波形を作れます。<b>タッチ</b>は、指で触れたことを電極だけで検知できる機能です。</div>
+  </div>
+</div>
+
+<h2>📚 出典</h2>
+<div class="panel">
+  <div class="table-wrap">
+    <table id="srcTable" style="min-width:520px;">
+      <thead><tr><th>機種</th><th>確認に使った資料</th></tr></thead>
+      <tbody id="srcBody"></tbody>
+    </table>
+  </div>
+  <div class="note">
+    数値は各社の公式データシートの代表値（Typ.）です。測定条件によって変わるので、設計に使うときは必ず最新のデータシートを確認してください。
+    価格は少量購入時のチップ単価のおおまかな目安で、時期や販売店によって変わります。
+  </div>
+</div>
+
+<footer>
+  すべてブラウザ内で動きます（送信なし）。スペックは目安です。採用時は公式データシートで確認してください。<br>
+  関連ページ: <a href="ch32v003f4p6.html">激安マイコン/CH32V003 / V006 / V305について</a>／<a href="batteryIrCalc.html">電池の内部抵抗チェッカー</a>／<a href="lipoPowerSim.html">リチウム電源降圧設計シミュレータ</a><br>
+  @unyoooo ／ <a href="https://github.com/unyoooo/misc">汎用ブラウザツール置き場</a> — mcuCompare.html
+</footer>
+
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  // =====================================================================================
+  //  データ（機種を追加・修正するときは、この CHIPS だけを書き換えれば全体に反映されます）
+  // =====================================================================================
+  //
+  // ■ 機種を追加する手順
+  //   1. 下の CHIPS の中の似た機種を1ブロックまるごとコピーして、並べたい位置に貼る
+  //   2. id を他と重ならない英数字に変える（URLでの共有に使うので、一度決めたら変えない）
+  //   3. データシートを見ながら値を書き換える
+  //   これだけで、一覧表・絞り込み・比較・出典のすべてに出ます。
+  //
+  // ■ 値の書き方
+  //   ・「無い」機能は ''（空文字）、0、false のどれか      例: usb: ''、touch: 0、fpu: false
+  //   ・「分からない」値は null（画面には「未確認」と出る）   例: sleep: null
+  //   ・書いたけれど公式資料で裏が取れていない値は、項目名を unverified に入れる（画面に ? 印が付く）
+  //     例: unverified: ['run', 'price']
+  //
+  // ■ 項目の意味
+  //   id        英数字のID（重複不可）
+  //   name      表示名
+  //   maker     メーカー名
+  //   family    系統。下の FAMILIES のどれか（'esp' / 'ch32' / 'avr' / 'pic' / 'stm32' / 'other'。FAMILIES に足せば系統も増やせる）
+  //   year      登場した年（発表年）      yearNote  年の補足（省略可）
+  //   ※ 〜Note で終わる項目は、値の下に小さく出る補足です。どれも省略できます
+  //     （archNote / clockNote / flashNote / ramNote / vddNote / gpioNote / adcNote / busNote / runNote / txNote / sleepNote）
+  //   arch      CPUコアの種類             cores  コア数        bits  8 または 32
+  //   fpu       小数計算の専用回路があるか   clock  最大クロック[MHz]
+  //   flash     チップ内蔵のフラッシュ[KB]。外付けなら null にして、flashExt に一般的な容量[KB]を書く
+  //   flashNote フラッシュの補足           ram    RAM[KB]（1KB未満は 64 / 1024 のようにバイト数÷1024で書く）   ramNote  RAMの補足
+  //   vmin,vmax 動作電圧の範囲[V]（vmax が 5 以上なら「5Vで動く」扱いになる）
+  //   gpio      GPIOの本数（いちばんピンの多いパッケージ）   gpioNote  補足
+  //   adcBits, adcCh  ADCの分解能[bit]と外部チャンネル数     dac  DAC（例 '8bit×2'。無ければ ''）
+  //   uart, i2c, spi  それぞれの本数      touch  タッチ入力のチャンネル数（無ければ 0）
+  //   usb       USBの種類（無ければ ''）   usbHid  キーボード等のUSB機器を自作できるか
+  //   can       CAN（無ければ ''）
+  //   wifi, bt  Wi-Fi / Bluetooth の種類（無ければ ''）       thread  Thread/Zigbee（IEEE 802.15.4）対応か
+  //   giteki    技適の認証があるか（無線モジュールだけに書く。true / false）   gitekiNote  補足
+  //   run       動作時の電流[mA]（最大クロック・無線OFFの代表値）   runNote  測定条件
+  //   tx        無線送信時のピーク電流[mA]（無線が無ければ null）
+  //   sleep     いちばん深いスリープの電流[µA]                   sleepNote  モード名・条件
+  //   price     価格の目安 1〜4（下の PRICE_TIERS の番号）   priceNote  価格の補足
+  //   variants  フラッシュ・PSRAM違いの品種 [['型番の末尾', フラッシュMB, PSRAM MB, '補足'], …]（あれば）   variantsNote  補足
+  //   board     代表的な開発ボード（定番がなければ ''）   boardNote  補足
+  //   more      このリポジトリ内のくわしい解説ページ ['表示名', 'ファイル名.html']（あれば）
+  //   env       開発環境の一覧            prog   書き込み方法       pkg  パッケージ（「DIP」を含めると「DIP品がある」、「モジュール」を含めるとモジュール扱いになる）
+  //   good      向いている用途            note   注意点・特徴
+  //   src       出典。[['表示名', 'URL'], …]
+  //   unverified  公式資料で確認できていない項目名の一覧
+  // =====================================================================================
+
+  const FAMILIES = {
+    esp:   { label: 'ESP系（Espressif）', color: '#f38ba8' },
+    ch32:  { label: 'CH32系（WCH）', color: '#a6e3a1' },
+    avr:   { label: 'AVR系（Microchip）', color: '#fab387' },
+    pic:   { label: 'PIC系（Microchip）', color: '#cba6f7' },
+    stm32: { label: 'STM32系（ST）', color: '#94e2d5' },
+    other: { label: '定番・その他', color: '#89b4fa' },
+  };
+  const PRICE_TIERS = { 1: '数十円', 2: '100円前後', 3: '数百円', 4: '500円以上' };
+
+  const CHIPS = [
+    // ---------- ESP系（Espressif） ----------
+    {
+      id: 'esp8266', name: 'ESP8266EX', maker: 'Espressif', family: 'esp', year: 2014,
+      arch: 'Tensilica L106', cores: 1, bits: 32, fpu: false, clock: 160,
+      flash: null, flashExt: 4096, flashNote: 'モジュールは1〜4MBが一般的',
+      ram: 50, ramNote: 'プログラムから使えるのは約50KB',
+      vmin: 2.5, vmax: 3.6,
+      gpio: 17, gpioNote: 'うち6本は外付けフラッシュ用',
+      adcBits: 10, adcCh: 1, dac: '',
+      uart: 2, i2c: 1, spi: 1, busNote: 'UART1は送信のみ・I²Cはソフトウェア実装',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: 'Wi-Fi 4', bt: '', thread: false,
+      run: 15, runNote: 'Wi-Fi接続を保ったままCPU動作',
+      tx: 170, txNote: '代表値・+17dBm・送信50%',
+      sleep: 20, sleepNote: 'Deep-sleep（RTCのみ動作）',
+      price: 3, priceNote: 'DigiKeyで1個$1.60（2026年12月。税・送料別）',
+      env: ['Arduino', 'MicroPython', 'PlatformIO'], prog: 'UART（USBシリアル変換が必要）', pkg: 'QFN32',
+      board: 'WeMos D1 mini', boardNote: 'コミュニティの定番ボード',
+      good: 'とにかく安くWi-Fiを足す',
+      note: 'メーカーが「新規設計には非推奨」に指定（後継としてESP8684が案内されている）',
+      src: [['ESP8266EX データシート v7.1', 'https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP8266EX/8028401']],
+      unverified: ['fpu'],
+    },
+    {
+      id: 'esp32', name: 'ESP32（初代）', maker: 'Espressif', family: 'esp', year: 2016,
+      arch: 'Xtensa LX6', cores: 2, bits: 32, fpu: true, clock: 240,
+      flash: null, flashExt: 4096, flashNote: 'モジュールは4MBが一般的',
+      ram: 520,
+      vmin: 2.3, vmax: 3.6, vddNote: 'フラッシュ内蔵品は3.0V〜',
+      gpio: 34, gpioNote: 'うち6本は入力専用',
+      adcBits: 12, adcCh: 18, dac: '8bit×2',
+      uart: 3, i2c: 2, spi: 2,
+      touch: 10, usb: '', usbHid: false, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: 'Classic＋BLE 4.2', thread: false,
+      run: 68, runNote: '240MHz・2コア動作で30〜68mA（幅の上限）',
+      tx: 240, txNote: '代表値・+19.5dBm・送信50%',
+      sleep: 10, sleepNote: 'Deep-sleep（RTCタイマー＋RTCメモリ）',
+      price: 3, priceNote: 'ESP32-D0WD-V3がDigiKeyで1個$1.84（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'PlatformIO'], prog: 'UART（USBシリアル変換が必要）', pkg: 'QFN48',
+      variants: [['ESP32-D0WD-V3', 0, 0, '2コア・QFN 5×5mm'], ['ESP32-D0WDRH2-V3', 0, 2, 'ESP32-D0WDR2-V3の後継'], ['ESP32-U4WDH', 4, 0]], variantsNote: '現行の主な品種',
+      board: 'ESP32-DevKitC-32E', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: 'Wi-FiとBluetoothを両方使う定番。情報がいちばん多い',
+      note: 'Bluetooth Classic（音声など）が使える数少ない機種。イーサネットMACも内蔵',
+      src: [['ESP32 データシート v5.3', 'https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-D0WD-V3/11657613']],
+    },
+    {
+      id: 'esp32s2', name: 'ESP32-S2', maker: 'Espressif', family: 'esp', year: 2019,
+      arch: 'Xtensa LX7', cores: 1, bits: 32, fpu: false, clock: 240,
+      flash: null, flashExt: 4096, flashNote: '4MB内蔵の品種もある',
+      ram: 320,
+      vmin: 2.8, vmax: 3.6,
+      gpio: 43,
+      adcBits: 12, adcCh: 20, dac: '8bit×2',
+      uart: 2, i2c: 2, spi: 2,
+      touch: 14, usb: 'USB OTG', usbHid: true, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: '', thread: false,
+      run: 23, runNote: '240MHz・周辺回路のクロック停止',
+      tx: 310, txNote: 'ピーク値・+19.5dBm・連続送信',
+      sleep: 25, sleepNote: 'Deep-sleep（RTCタイマー＋RTCメモリ）',
+      price: 3, priceNote: 'フラッシュ内蔵のESP32-S2FH4がDigiKeyで1個$2.91（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'CircuitPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'QFN56',
+      variants: [['ESP32-S2', 0, 0], ['ESP32-S2FH4', 4, 0], ['ESP32-S2FN4R2', 4, 2], ['ESP32-S2R2', 0, 2]],
+      board: 'ESP32-S2-DevKitM-1', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: 'Wi-FiつきのUSB機器を安く作る',
+      note: 'Bluetoothは非搭載。ピン数が多く、DACもある',
+      src: [['ESP32-S2 データシート v1.9', 'https://www.espressif.com/sites/default/files/documentation/esp32-s2_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S2FH4/14553010']],
+    },
+    {
+      id: 'esp32s3', name: 'ESP32-S3', maker: 'Espressif', family: 'esp', year: 2020,
+      arch: 'Xtensa LX7', cores: 2, bits: 32, fpu: true, clock: 240,
+      flash: null, flashExt: 8192, flashNote: 'モジュールは4〜16MB。内蔵品種もある',
+      ram: 512, ramNote: 'PSRAM 2〜16MB内蔵の品種もある',
+      vmin: 3.0, vmax: 3.6,
+      gpio: 45,
+      adcBits: 12, adcCh: 20, dac: '',
+      uart: 3, i2c: 2, spi: 2,
+      touch: 14, usb: 'USB OTG＋USBシリアル/JTAG', usbHid: true, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: 'BLE 5', thread: false,
+      run: 66.2, runNote: '240MHz・2コア動作・周辺回路のクロック停止',
+      tx: 340, txNote: 'ピーク値・+21dBm・連続送信',
+      sleep: 7, sleepNote: 'Deep-sleep（RTCメモリ保持）',
+      price: 4, priceNote: 'フラッシュ内蔵のESP32-S3FN8がDigiKeyで1個$4.17（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'CircuitPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'QFN56',
+      variants: [['ESP32-S3', 0, 0], ['ESP32-S3FN8', 8, 0], ['ESP32-S3RH2', 0, 2, 'ESP32-S3R2の後継'], ['ESP32-S3R8', 0, 8], ['ESP32-S3R16V', 0, 16, 'メモリの電源が1.8V'], ['ESP32-S3FH4R2', 4, 2]], variantsNote: 'PSRAMが8MB以上の品種は、使える温度が65℃まで',
+      board: 'ESP32-S3-DevKitC-1 / Seeed XIAO ESP32S3', boardNote: 'DevKitCはメーカー公式。XIAOは秋月電子で入手可',
+      good: '画面・カメラ・音声・USB機器など、重めの処理を無線つきで',
+      note: 'ESP系の全部入り。AI向けのベクトル演算命令あり。Bluetooth Classicは非対応',
+      src: [['ESP32-S3 データシート v2.2', 'https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3FN8/15822446']],
+    },
+    {
+      id: 'esp32c3', name: 'ESP32-C3', maker: 'Espressif', family: 'esp', year: 2020,
+      arch: 'RISC-V RV32IMC', cores: 1, bits: 32, fpu: false, clock: 160,
+      flash: null, flashExt: 4096, flashNote: '4MB内蔵の品種が一般的',
+      ram: 400,
+      vmin: 3.0, vmax: 3.6,
+      gpio: 22, gpioNote: 'フラッシュ内蔵品の一部は16本',
+      adcBits: 12, adcCh: 6, dac: '',
+      uart: 2, i2c: 1, spi: 1,
+      touch: 0, usb: 'USBシリアル/JTAG', usbHid: false, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: 'BLE 5', thread: false,
+      run: 23, runNote: '160MHz・周辺回路のクロック停止',
+      tx: 335, txNote: 'ピーク値・+21dBm・連続送信',
+      sleep: 5, sleepNote: 'Deep-sleep（RTCタイマー＋RTCメモリ）',
+      price: 3, priceNote: 'フラッシュ内蔵のESP32-C3FH4がDigiKeyで1個$2.50（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'CircuitPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'QFN32',
+      variants: [['ESP32-C3', 0, 0, 'GPIO 22本'], ['ESP32-C3FH4', 4, 0, 'GPIO 22本'], ['ESP32-C3FH4X', 4, 0, 'GPIO 16本。メーカーが推奨する新しい版'], ['ESP32-C3FH8X', 8, 0, 'GPIO 22本']],
+      board: 'ESP32-C3-DevKitM-1 / Seeed XIAO ESP32C3', boardNote: 'DevKitMはメーカー公式。XIAOは秋月電子で入手可',
+      good: '安く小さくWi-Fi・BLEを足す。入門にも',
+      note: 'USBは書き込み・シリアル専用（キーボード等にはなれない）',
+      src: [['ESP32-C3 データシート v2.5', 'https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-C3FH4/14115592']],
+    },
+    {
+      id: 'esp32c6', name: 'ESP32-C6', maker: 'Espressif', family: 'esp', year: 2021, yearNote: '発表年。量産は2023年',
+      arch: 'RISC-V RV32IMAC', cores: 1, bits: 32, fpu: false, clock: 160, archNote: '省電力用の小さなコア（20MHz）も内蔵',
+      flash: null, flashExt: 4096, flashNote: '4/8MB内蔵の品種もある',
+      ram: 512,
+      vmin: 3.0, vmax: 3.6,
+      gpio: 30, gpioNote: 'フラッシュ内蔵品は22本',
+      adcBits: 12, adcCh: 7, dac: '',
+      uart: 2, i2c: 1, spi: 1, busNote: 'ほかに省電力側のUART・I²Cが1本ずつ',
+      touch: 0, usb: 'USBシリアル/JTAG', usbHid: false, can: 'TWAI（CAN）×2',
+      wifi: 'Wi-Fi 6', bt: 'BLE 5.3', thread: true,
+      run: 27, runNote: '160MHz・周辺回路のクロック停止',
+      tx: 354, txNote: 'ピーク値・+21dBm・連続送信',
+      sleep: 7, sleepNote: 'Deep-sleep（RTCタイマー＋LPメモリ）',
+      price: 3, priceNote: 'フラッシュ内蔵のESP32-C6FH4がDigiKeyで1個$2.26（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'QFN40',
+      variants: [['ESP32-C6', 0, 0, 'QFN40・GPIO 30本'], ['ESP32-C6FH4', 4, 0, 'QFN32・GPIO 22本'], ['ESP32-C6FH8', 8, 0, 'QFN32・GPIO 22本']],
+      board: 'ESP32-C6-DevKitC-1 / Seeed XIAO ESP32C6', boardNote: 'DevKitCはメーカー公式。XIAOは秋月電子で入手可',
+      good: 'スマートホーム（Matter）機器。Wi-Fi・BLE・Threadを1個で',
+      note: 'Wi-Fi 6は2.4GHzのみ。USBは書き込み・シリアル専用',
+      src: [['ESP32-C6 データシート v1.6', 'https://www.espressif.com/sites/default/files/documentation/esp32-c6_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-C6FH4/18587545']],
+    },
+    {
+      id: 'esp32h2', name: 'ESP32-H2', maker: 'Espressif', family: 'esp', year: 2021, yearNote: '発表年。量産は2023年',
+      arch: 'RISC-V RV32IMAC', cores: 1, bits: 32, fpu: false, clock: 96,
+      flash: 4096, flashNote: 'チップ内蔵（2MBの品種もある）',
+      ram: 320,
+      vmin: 3.0, vmax: 3.6,
+      gpio: 19,
+      adcBits: 12, adcCh: 5, dac: '',
+      uart: 2, i2c: 2, spi: 1,
+      touch: 0, usb: 'USBシリアル/JTAG', usbHid: false, can: 'TWAI（CAN）×1',
+      wifi: '', bt: 'BLE 5.3', thread: true,
+      run: 10, runNote: '96MHz・周辺回路のクロック停止',
+      tx: 140, txNote: 'ピーク値・+20dBm・連続送信',
+      sleep: 7, sleepNote: 'Deep-sleep（RTCタイマー＋LPメモリ）',
+      price: 3, priceNote: 'フラッシュ内蔵のESP32-H2FH4がDigiKeyで1個$1.62（2026年12月。税・送料別）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'CircuitPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'QFN32',
+      variants: [['ESP32-H2FH2S', 2, 0], ['ESP32-H2FH4S', 4, 0]], variantsNote: '末尾のSはセキュリティ強化版。Sなしの旧品（FH2・FH4）は置き換え済み',
+      board: 'ESP32-H2-DevKitM-1', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: '電池で動くThread / Zigbee / BLEのセンサーやスイッチ',
+      note: 'Wi-Fiは非搭載。無線の消費電流がESP系でいちばん小さい',
+      src: [['ESP32-H2 データシート v1.3', 'https://www.espressif.com/sites/default/files/documentation/esp32-h2_datasheet_en.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/espressif-systems/ESP32-H2FH4/21264379']],
+    },
+    // ---------- ESP系のモジュール（チップ＋フラッシュ＋アンテナ。値はモジュールとしてのもの） ----------
+    {
+      id: 'esp8684wroom02c', name: 'ESP8684-WROOM-02C', maker: 'Espressif', family: 'esp', year: 2022,
+      arch: 'RISC-V RV32IMC', cores: 1, bits: 32, fpu: false, clock: 120, archNote: 'ESP8684（ESP32-C2系）を載せたモジュール',
+      flash: 2048, flashNote: 'モジュールに搭載（4MBの品種もある）',
+      ram: 272,
+      vmin: 3.0, vmax: 3.6, vddNote: '0.5A以上流せる電源が必要',
+      gpio: 14, gpioNote: 'モジュールの端子に出ている本数',
+      adcBits: 12, adcCh: 5, dac: '',
+      uart: 2, i2c: 1, spi: 1,
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: 'Wi-Fi 4', bt: 'BLE 5.3', thread: false,
+      giteki: true, gitekiNote: '基板アンテナ品。番号 020-240412',
+      run: 14.7, runNote: '120MHz・周辺回路のクロック停止',
+      tx: 310, txNote: 'ピーク値・+21dBm・連続送信',
+      sleep: 5, sleepNote: 'Deep-sleep（RTCタイマーのみ）',
+      price: 3, priceNote: '4MB品が秋月電子で1個300円（2026年12月）',
+      env: ['ESP-IDF', 'MicroPython', 'PlatformIO'], prog: 'UART（USBシリアル変換が必要）', pkg: 'モジュール 18×20mm（端面スルーホール・1.5mm間隔）',
+      variants: [['H2X', 2, 0], ['H4X', 4, 0]], variantsNote: '型番は ESP8684-WROOM-02C-H4X のように末尾に付く。Xなしの旧品（H2・H4）は置き換え済み',
+      board: 'ESP8684-DevKitC-02', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: '安くWi-FiとBLEを足す。ESP-WROOM-02からの置き換え',
+      note: 'ESP-WROOM-02Dと同じ外形の後継。Arduinoは公式にはそのままでは使えず、ESP-IDFでの開発が基本',
+      src: [['ESP8684-WROOM-02C データシート v1.4', 'https://www.espressif.com/sites/default/files/documentation/esp8684-wroom-02c_datasheet_en.pdf'], ['ESP8684 データシート v2.3', 'https://www.espressif.com/sites/default/files/documentation/esp8684_datasheet_en.pdf'], ['技適の証明書', 'https://www.espressif.com/sites/default/files/ESP8684-WROOM-02C%20TELEC.pdf'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g131163/']],
+    },
+    {
+      id: 'espwroom02d', name: 'ESP-WROOM-02D', maker: 'Espressif', family: 'esp', year: 2017,
+      arch: 'Tensilica L106', cores: 1, bits: 32, fpu: false, clock: 160, archNote: 'ESP8266EXを載せたモジュール',
+      flash: 2048, flashNote: 'モジュールに搭載（4MBの品種もある）',
+      ram: 50, ramNote: 'プログラムから使えるのは約50KB',
+      vmin: 2.7, vmax: 3.6, vddNote: '0.5A以上流せる電源が必要',
+      gpio: 11, gpioNote: 'モジュールの端子に出ている本数',
+      adcBits: 10, adcCh: 1, adcNote: '入力は0〜1.0V', dac: '',
+      uart: 2, i2c: 1, spi: 1, busNote: 'UART1は送信のみ・I²Cはソフトウェア実装',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: 'Wi-Fi 4', bt: '', thread: false,
+      giteki: true, gitekiNote: '基板アンテナ品。番号 201-171000',
+      run: 15, runNote: 'Wi-Fi接続を保ったままCPU動作',
+      tx: 170, txNote: '代表値・+17dBm・送信50%',
+      sleep: 20, sleepNote: 'Deep-sleep（RTCのみ動作）',
+      price: 3, priceNote: '2MB品が秋月電子で1個420円（2026年12月）',
+      env: ['Arduino', 'MicroPython', 'PlatformIO'], prog: 'UART（USBシリアル変換が必要）', pkg: 'モジュール 18×20mm（端面スルーホール・1.5mm間隔）',
+      variants: [['N2', 2, 0], ['N4', 4, 0], ['H2', 2, 0, '105℃まで使える']], variantsNote: '型番は ESP-WROOM-02D-N2 のように末尾に付く',
+      board: 'ESP8266-DevKitC-02D-F', boardNote: 'メーカー公式だが販売終了。モジュール単体を自作基板に載せて使うのが現実的',
+      good: 'ESP8266向けの既存の作例やプログラムをそのまま使う',
+      note: 'メーカーが「新規設計には非推奨」に指定。後継は同じ外形のESP8684-WROOM-02C',
+      src: [['ESP-WROOM-02D/02U データシート v2.3', 'https://www.espressif.com/sites/default/files/documentation/esp-wroom-02u_esp-wroom-02d_datasheet_en.pdf'], ['技適の証明書', 'https://www.espressif.com/sites/default/files/esp-wroom-02d-telec-certificate.pdf'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g113289/']],
+      unverified: ['fpu'],
+    },
+    {
+      id: 'esp32wroom32e', name: 'ESP32-WROOM-32E', maker: 'Espressif', family: 'esp', year: 2020,
+      arch: 'Xtensa LX6', cores: 2, bits: 32, fpu: true, clock: 240, archNote: 'ESP32（初代）を載せたモジュール',
+      flash: 4096, flashNote: 'モジュールに搭載（8MB・16MBの品種、PSRAMつきもある）',
+      ram: 520,
+      vmin: 3.0, vmax: 3.6, vddNote: '0.5A以上流せる電源が必要',
+      gpio: 26, gpioNote: 'モジュールの端子に出ている本数。うち4本は入力専用',
+      adcBits: 12, adcCh: 16, dac: '8bit×2',
+      uart: 3, i2c: 2, spi: 2,
+      touch: 10, usb: '', usbHid: false, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: 'Classic＋BLE 4.2', thread: false,
+      giteki: true, gitekiNote: '基板アンテナ品。番号 217-204070',
+      run: 68, runNote: '240MHz・2コア動作で30〜68mA（幅の上限）',
+      tx: 379, txNote: 'ピーク値・+19.5dBm・連続送信（平均は239mA）',
+      sleep: 10, sleepNote: 'Deep-sleep（RTCタイマー＋RTCメモリ）',
+      price: 4, priceNote: '16MB品が秋月電子で1個700円、4MB品がDigiKeyで1個$4.99（2026年12月）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'PlatformIO'], prog: 'UART（USBシリアル変換が必要）', pkg: 'モジュール 18×25.5mm（端面スルーホール・1.27mm間隔）',
+      variants: [['N4', 4, 0], ['N8', 8, 0], ['N16', 16, 0], ['H4', 4, 0, '105℃まで使える'], ['H8', 8, 0, '105℃まで使える'], ['N4R2', 4, 2, 'IO16が使えない'], ['N8R2', 8, 2, 'IO16が使えない'], ['N16R2', 16, 2, 'IO16が使えない']], variantsNote: '型番は ESP32-WROOM-32E-N4 のように末尾に付く',
+      board: 'ESP32-DevKitC-32E', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: 'Wi-FiとBluetoothを使う工作の定番。自作基板にそのまま載せられる',
+      note: 'ESP32-DevKitCなど多くの開発ボードに載っているモジュール。105℃まで使える品種もある',
+      src: [['ESP32-WROOM-32E/32UE データシート v2.1', 'https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf'], ['技適の証明書', 'https://www.espressif.com/sites/default/files/2743-20_TIMCO%C2%A0MIC%C2%A0Radio%C2%A0Certificate%20ESP32-WROOM-32E.pdf'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g115675/']],
+    },
+    {
+      id: 'esp32s3wroom1', name: 'ESP32-S3-WROOM-1', maker: 'Espressif', family: 'esp', year: 2022, yearNote: 'データシート正式版の年（予告版は2021年）',
+      arch: 'Xtensa LX7', cores: 2, bits: 32, fpu: true, clock: 240, archNote: 'ESP32-S3を載せたモジュール',
+      flash: 16384, flashNote: 'N16R8の場合。4MB・8MBの品種もある（下の「品種」を参照）',
+      ram: 512, ramNote: 'ほかにPSRAM（品種により なし／2／8／16MB）',
+      vmin: 3.0, vmax: 3.6, vddNote: '0.5A以上流せる電源が必要',
+      gpio: 36, gpioNote: 'モジュールの端子に出ている本数。PSRAMが8MB以上の品種は3本減って33本',
+      adcBits: 12, adcCh: 20, dac: '',
+      uart: 3, i2c: 2, spi: 2,
+      touch: 14, usb: 'USB OTG＋USBシリアル/JTAG', usbHid: true, can: 'TWAI（CAN）×1',
+      wifi: 'Wi-Fi 4', bt: 'BLE 5', thread: false,
+      giteki: true, gitekiNote: '基板アンテナ品。番号 201-220052（アンテナ端子つきの1Uは 201-220894）',
+      run: 66.2, runNote: '240MHz・2コア動作・周辺回路のクロック停止',
+      tx: 355, txNote: 'ピーク値・+20.5dBm・連続送信',
+      sleep: 7, sleepNote: 'Deep-sleep（RTCメモリ保持）',
+      price: 4, priceNote: 'N16R8が秋月電子で1個800円（2026年12月）',
+      env: ['Arduino', 'ESP-IDF', 'MicroPython', 'CircuitPython', 'PlatformIO'], prog: 'USB直結 または UART', pkg: 'モジュール 18×25.5mm（端面スルーホール・1.27mm間隔）',
+      variants: [['N4', 4, 0], ['N8', 8, 0], ['N16', 16, 0], ['H4', 4, 0, '105℃まで使える（受注生産）'], ['N4R2', 4, 2], ['N8R2', 8, 2], ['N16R2', 16, 2], ['N4R8', 4, 8, 'GPIO 33本・65℃まで'], ['N8R8', 8, 8, 'GPIO 33本・65℃まで'], ['N16R8', 16, 8, 'GPIO 33本・65℃まで'], ['N16R16VA', 16, 16, 'GPIO 33本・65℃まで。メモリの電源が1.8V']],
+      variantsNote: '型番は ESP32-S3-WROOM-1-N16R8 のように末尾に付く。秋月電子で買えるのはN16R8。アンテナ端子つきの ESP32-S3-WROOM-1U にも同じ品種がある',
+      board: 'ESP32-S3-DevKitC-1', boardNote: 'メーカー公式。現行品はN16R8を搭載',
+      good: '画面・カメラ・音声・USB機器など、重めの処理を無線つきで。自作基板にそのまま載せられる',
+      note: 'フラッシュとPSRAMの組み合わせで品種が多い。PSRAMが8MB以上の品種（R8・R16VA）はGPIO35〜37が使えず、使える温度も65℃まで。Bluetooth Classicは非対応',
+      src: [['ESP32-S3-WROOM-1/1U データシート v1.8', 'https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf'], ['技適の証明書', 'https://www.espressif.com/sites/default/files/ESP32-S3-WROOM-1%20MIC%20Certification.pdf'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g117256/']],
+    },
+    // ---------- CH32系（WCH） ----------
+    {
+      id: 'ch32v003', name: 'CH32V003', maker: 'WCH', family: 'ch32', year: 2022, yearNote: '公式リポジトリの公開年',
+      more: ['CH32V003 / V006 のくわしい解説ページ', 'ch32v003f4p6.html'],
+      arch: 'RISC-V RV32EC（QingKe V2A）', cores: 1, bits: 32, fpu: false, clock: 48, archNote: '掛け算・割り算の命令を持たない最小構成',
+      flash: 16,
+      ram: 2,
+      vmin: 2.7, vmax: 5.5,
+      gpio: 18, gpioNote: 'TSSOP20 / QFN20。SOP16は14本、SOP8は6本',
+      adcBits: 10, adcCh: 8, dac: '',
+      uart: 1, i2c: 1, spi: 1,
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 6.4, runNote: '48MHz・周辺回路すべてON・3.3V',
+      tx: null,
+      sleep: 7.6, sleepNote: 'Standby・3.3V',
+      price: 1,
+      env: ['MounRiver Studio', 'ch32fun', 'Arduino', 'PlatformIO'], prog: 'WCH-LinkE（1本線）', pkg: 'TSSOP20 / QFN20 / SOP16 / SOP8',
+      board: 'CH32V003F4P6-EVT-R0 / UIAPduino Pro Micro CH32V003', boardNote: 'EVTはメーカー公式の評価ボード',
+      good: '数十円で作る小さな制御。5Vの部品と直結',
+      note: 'メモリがとても小さい（フラッシュ16KB・RAM 2KB）。オペアンプを1個内蔵。書き込みには専用のWCH-LinkEが必要',
+      src: [['CH32V003 データシート V1.8', 'https://datasheet.lcsc.com/datasheet/pdf/0ee0c77ddc50063d144978a55793d7fa.pdf?productCode=C5187096'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH32V003.html'], ['LCSC（価格）', 'https://www.lcsc.com/product-detail/C5187096.html']],
+      unverified: [],
+    },
+    {
+      id: 'ch32v006', name: 'CH32V006', maker: 'WCH', family: 'ch32', year: 2024, yearNote: '公式リポジトリの公開年',
+      more: ['CH32V003 / V006 のくわしい解説ページ', 'ch32v003f4p6.html'],
+      arch: 'RISC-V RV32EmC（QingKe V2C）', cores: 1, bits: 32, fpu: false, clock: 48, archNote: 'V003に掛け算命令を追加',
+      flash: 62, flashNote: '16KBの品種（F4U6）もある',
+      ram: 8,
+      vmin: 2.0, vmax: 5.5,
+      gpio: 31, gpioNote: 'QFN32。TSSOP20 / QFN20は18本',
+      adcBits: 12, adcCh: 8, dac: '',
+      uart: 2, i2c: 1, spi: 1,
+      touch: 8, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 3.7, runNote: '48MHz・周辺回路すべてON',
+      tx: null,
+      sleep: 10.2, sleepNote: 'Standby・3.3V',
+      price: 1, priceNote: 'CH32V006F8P7が秋月電子で1個50円（2026年12月）',
+      env: ['MounRiver Studio', 'ch32fun', 'PlatformIO'], prog: 'WCH-LinkE（1本線。2本線にも対応）', pkg: 'TSSOP20 / QFN20 / QSOP24 / QFN32',
+      board: 'CH32V006EVT', boardNote: 'メーカー公式の評価ボード（CH32V006K8U6を搭載）',
+      good: 'V003でメモリやADCの精度が足りないとき。タッチ入力',
+      note: 'TSSOP20はV003とピン配置が同じ。オペアンプ/可変ゲインアンプ・コンパレータ内蔵。公式のArduinoコアは未対応',
+      src: [['CH32V006 データシート V1.8', 'https://atta.szlcsc.com/upload/public/pdf/source/20251215/55744532B0660A1F292C8E9A62911D5C.pdf'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH32V006.html'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g132336/']],
+    },
+    {
+      id: 'ch32v203', name: 'CH32V203', maker: 'WCH', family: 'ch32', year: 2022, yearNote: 'メーカーの発表年',
+      arch: 'RISC-V RV32IMAC（QingKe V4B）', cores: 1, bits: 32, fpu: false, clock: 144,
+      flash: 64, flashNote: 'C8T6の値。品種により32〜128KB',
+      ram: 20, ramNote: '品種により10〜64KB',
+      vmin: 2.4, vmax: 3.6, vddNote: 'USBを使うときは3.0V以上',
+      gpio: 37, gpioNote: 'LQFP48。20ピン品は16本',
+      adcBits: 12, adcCh: 10, dac: '',
+      uart: 4, i2c: 2, spi: 2, busNote: 'LQFP48での本数。小さいパッケージは少ない',
+      touch: 10, usb: 'USB FS デバイス＋ホスト/デバイス', usbHid: true, can: 'CAN×1',
+      wifi: '', bt: '', thread: false,
+      run: 11.8, runNote: '144MHz・周辺回路すべてON（OFFなら7.6mA）',
+      tx: null,
+      sleep: 0.5, sleepNote: 'Standby（RAM保持なし）',
+      price: 2,
+      env: ['MounRiver Studio', 'ch32fun', 'Arduino', 'PlatformIO'], prog: 'WCH-LinkE（2本線）/ USB・UARTのブートローダ', pkg: 'TSSOP20 〜 LQFP64',
+      board: 'CH32V203C8T6-EVT-R0', boardNote: 'メーカー公式の評価ボード',
+      good: 'USB・CANつきの32bitを安く。144MHzと速い',
+      note: '一部のピンは5V入力に耐える。オペアンプ2個・タッチ入力つき。スリープ電流が小さい',
+      src: [['CH32V203 データシート V2.8', 'https://datasheet.lcsc.com/datasheet/pdf/f35dfe12b06bb4ec437509801418cffd.pdf?productCode=C3001172'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH32V203.html'], ['LCSC（価格）', 'https://www.lcsc.com/product-detail/C3001172.html']],
+      unverified: [],
+    },
+    {
+      id: 'ch32v307', name: 'CH32V307', maker: 'WCH', family: 'ch32', year: 2021, yearNote: '公式リポジトリの公開年',
+      arch: 'RISC-V RV32IMAFC（QingKe V4F）', cores: 1, bits: 32, fpu: true, clock: 144,
+      flash: 256, flashNote: 'RAMとの配分を変えられる（192〜288KB）',
+      ram: 64,
+      vmin: 2.4, vmax: 3.6, vddNote: 'USB・イーサネットを使うときは3.0V以上',
+      gpio: 80, gpioNote: 'LQFP100。64ピン品は51本',
+      adcBits: 12, adcCh: 16, dac: '12bit×2',
+      uart: 8, i2c: 2, spi: 3,
+      touch: 16, usb: 'USB HS（PHY内蔵）＋USB FS OTG', usbHid: true, can: 'CAN×2',
+      wifi: '', bt: '', thread: false,
+      run: 22.4, runNote: '144MHz・周辺回路すべてON（OFFなら12.4mA）',
+      tx: null,
+      sleep: 1.0, sleepNote: 'Standby（RAM保持なし）',
+      price: 3,
+      env: ['MounRiver Studio', 'ch32fun', 'Arduino', 'PlatformIO'], prog: 'WCH-LinkE（2本線）/ USB・UARTのブートローダ', pkg: 'LQFP64 / QFN68 / LQFP100',
+      board: 'CH32V307V-EVT-R1', boardNote: 'メーカー公式の評価ボード。書き込み器（WCH-Link）つき',
+      good: 'イーサネット・高速USB・カメラ入力など、有線の全部入りを安く',
+      note: 'イーサネット（ギガビットMAC＋10M PHY）内蔵。兄弟のCH32V305は小さいパッケージで高速USBつき（イーサネットなし）',
+      src: [['CH32V303/305/307 データシート V3.4', 'https://datasheet.lcsc.com/datasheet/pdf/3feba115063060d9c6ef679ef3dd19d6.pdf?productCode=C2943979'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH32V307.html'], ['LCSC（価格）', 'https://www.lcsc.com/product-detail/C2943979.html']],
+      unverified: [],
+    },
+    {
+      id: 'ch32x035', name: 'CH32X035', maker: 'WCH', family: 'ch32', year: 2023, yearNote: '公式リポジトリの公開年',
+      arch: 'RISC-V RV32IMAC（QingKe V4C）', cores: 1, bits: 32, fpu: false, clock: 48,
+      flash: 62,
+      ram: 20,
+      vmin: 2.0, vmax: 5.5, vddNote: 'USB・USB PDを使うときは3.0〜5.3V',
+      gpio: 46, gpioNote: 'LQFP48。品種により11〜60本',
+      adcBits: 12, adcCh: 10, adcNote: 'LQFP64は14ch', dac: '',
+      uart: 4, i2c: 1, spi: 1,
+      touch: 10, usb: 'USB FS ホスト/デバイス＋USB PD', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 4.2, runNote: '48MHz・周辺回路すべてON（OFFなら3.0mA）',
+      tx: null,
+      sleep: 51, sleepNote: 'Standby（自動ウェイクアップOFF）',
+      price: 2,
+      env: ['MounRiver Studio', 'ch32fun', 'Arduino', 'PlatformIO'], prog: 'WCH-LinkE（2本線）/ ブートローダ', pkg: 'QFN12 〜 LQFP64',
+      board: 'WCH公式の評価ボード / Seeed XIAO CH32X035', boardNote: '評価ボードはCH32X035C8T6、XIAOはCH32X035G8U6を搭載',
+      good: '5Vで動くUSB機器。USB PD（Type-C給電）の制御',
+      note: 'USB PDの回路を内蔵する珍しいマイコン。オペアンプ2個・コンパレータ3個つき。スリープ電流は大きめ',
+      src: [['CH32X035 データシート V2.2', 'https://datasheet.lcsc.com/datasheet/pdf/2de8c5fa0d5ee2f0b9ab06a046df6bd7.pdf?productCode=C29779902'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH32X035.html'], ['LCSC（価格）', 'https://www.lcsc.com/product-detail/C29779902.html']],
+      unverified: [],
+    },
+    {
+      id: 'ch592', name: 'CH592', maker: 'WCH', family: 'ch32', year: 2023, yearNote: '公式リポジトリの公開年',
+      arch: 'RISC-V RV32IMAC（QingKe V4C）', cores: 1, bits: 32, fpu: false, clock: 80,
+      flash: 448, flashNote: 'ほかにデータ用32KB',
+      ram: 26,
+      vmin: 1.75, vmax: 3.6,
+      gpio: 20, gpioNote: 'QFN28。QFN32は24本',
+      adcBits: 12, adcCh: 8, dac: '',
+      uart: 4, i2c: 1, spi: 1,
+      touch: 8, usb: 'USB FS ホスト/デバイス', usbHid: true, can: '',
+      wifi: '', bt: 'BLE 5.4', thread: false,
+      run: 12.9, runNote: '48MHz・DC-DCなし（80MHzでの値はない）',
+      tx: 32.7, txNote: '+9dBm・DC-DCなし（DC-DCありで17.2mA、0dBmなら3.5mA）',
+      sleep: 0.4, sleepNote: 'Shutdown（復帰はリセットから。RAMを2KB保持するSleepは0.7µA）',
+      price: 2,
+      env: ['MounRiver Studio', 'ch32fun', 'PlatformIO'], prog: 'ブートローダ（WCHISPTool）/ WCH-LinkE', pkg: 'QFN20 / QFN28 / QFN32',
+      board: 'WeAct Studio CH592F コアボード', boardNote: 'コミュニティの定番ボード',
+      good: '100円前後で作るBLE機器。電池で動くセンサーやリモコン',
+      note: 'USBも内蔵。セグメント液晶のドライバつき。公式のArduinoコアは未対応',
+      src: [['CH592 データシート V1.9', 'https://github.com/openwch/ch592/blob/main/Datasheet/CH592DS1_EN.PDF'], ['WCH 製品ページ', 'https://www.wch-ic.com/products/CH592.html'], ['LCSC（価格）', 'https://www.lcsc.com/product-detail/C39831287.html']],
+      unverified: [],
+    },
+    // ---------- AVR系（Microchip）※ATmega328Pは下の「定番」の並びに書いてあるが、系統はAVR ----------
+    {
+      id: 'attiny85', name: 'ATtiny85-20PU', maker: 'Microchip', family: 'avr', year: 2005, yearNote: 'データシートの初版',
+      arch: 'AVR', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '20MHzは外付け水晶と4.5V以上が必要。内蔵発振なら8MHz（PLLを使えば16MHz）',
+      flash: 8, flashNote: 'ほかにEEPROM 512バイト',
+      ram: 512 / 1024,
+      vmin: 2.7, vmax: 5.5, vddNote: '1.8Vから動くのは別品種のATtiny85V-10PU',
+      gpio: 6, gpioNote: 'うち1本はリセット兼用（ふつうに使えるのは5本）',
+      adcBits: 10, adcCh: 4, dac: '',
+      uart: 0, i2c: 1, spi: 1, busNote: 'I²CとSPIは同じ1つの回路（USI）で、どちらか片方だけ。UARTは持たない',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 5, runNote: '8MHz・5V（これより速い条件の表の値はない）',
+      tx: null,
+      sleep: 0.1, sleepNote: 'Power-down（データシート冒頭の代表値。表にあるのは最大値で、3Vで2µA）',
+      price: 3, priceNote: '秋月電子で1個300円（2026年12月）',
+      env: ['Arduino（ATTinyCore）', 'PlatformIO', 'MPLAB X'], prog: 'ISP（USBaspや、Arduinoを書き込み器にして書く）', pkg: 'DIP8 / SOIC8 / QFN20',
+      board: 'Digispark', boardNote: 'コミュニティの定番ボード（互換品が多い）',
+      good: '8ピン1個で済ませる小さな仕掛け（LEDの点滅パターン、スイッチの処理など）',
+      note: '型番末尾の20PUは「20MHz品・DIP」の意味。DIP8でブレッドボード向き。高速PWMを作れるPLLつき。USBは内蔵しない（ソフトで実現するV-USBの作例は多い）',
+      src: [['ATtiny25/45/85 データシート 2586Q', 'https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf'], ['Microchip 製品ページ', 'https://www.microchip.com/en-us/product/attiny85'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g109573/']],
+      unverified: [],
+    },
+    {
+      id: 'attiny85v', name: 'ATtiny85V-10PU', maker: 'Microchip', family: 'avr', year: 2005, yearNote: 'ATtiny25/45/85のデータシート初版',
+      arch: 'AVR', cores: 1, bits: 8, fpu: false, clock: 10, clockNote: '10MHzは2.7V以上が必要。1.8Vでは4MHzまで（出荷時設定の1MHzならそのまま動く）', archNote: 'ATtiny85の低電圧品。中身の機能は同じ',
+      flash: 8, flashNote: 'ほかにEEPROM 512バイト',
+      ram: 512 / 1024,
+      vmin: 1.8, vmax: 5.5, vddNote: '乾電池2本やコイン電池でそのまま動く',
+      gpio: 6, gpioNote: 'うち1本はリセット兼用（ふつうに使えるのは5本）',
+      adcBits: 10, adcCh: 4, dac: '',
+      uart: 0, i2c: 1, spi: 1, busNote: 'I²CとSPIは同じ1つの回路（USI）で、どちらか片方だけ。UARTは持たない',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 5, runNote: '8MHz・5V（4MHz・3Vなら1.5mA、1MHz・2Vなら0.3mA）。電流の表は20MHz品と共通',
+      tx: null,
+      sleep: 0.1, sleepNote: 'Power-down・1.8V（データシート冒頭の代表値。表にあるのは最大値で、3Vで2µA）',
+      price: 3, priceNote: 'DigiKeyで1個$2.07（2026年12月。税・送料別）。秋月電子では取り扱いなし',
+      env: ['Arduino（ATTinyCore）', 'PlatformIO', 'MPLAB X'], prog: 'ISP（USBaspや、Arduinoを書き込み器にして書く）', pkg: 'DIP8 / SOIC8 / QFN20',
+      board: '',
+      good: '乾電池2本やコイン電池で直接動かす小さな仕掛け',
+      note: '20MHz品（ATtiny85-20PU）との違いは動作電圧と最高クロックだけ。型番末尾の10PUは「10MHz品・DIP」の意味。内蔵の8MHz発振を使うには約2.4V以上が必要（データシートの図からの計算値）',
+      src: [['ATtiny25/45/85 データシート 2586Q', 'https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/microchip-technology/ATTINY85V-10PU/735471']],
+      unverified: ['year'],
+    },
+    {
+      id: 'attiny13a', name: 'ATtiny13A', maker: 'Microchip', family: 'avr', year: 2008, yearNote: 'データシートの初版（元のATtiny13は2003年）',
+      arch: 'AVR', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '20MHzは外部クロックと4.5V以上が必要。内蔵発振なら9.6MHz',
+      flash: 1, flashNote: 'ほかにEEPROM 64バイト',
+      ram: 64 / 1024,
+      vmin: 1.8, vmax: 5.5, vddNote: '1.8Vでは4MHzまで',
+      gpio: 6, gpioNote: 'うち1本はリセット兼用（ふつうに使えるのは5本）',
+      adcBits: 10, adcCh: 4, dac: '',
+      uart: 0, i2c: 0, spi: 0, busNote: '通信用の回路は持たない（必要ならソフトで作る）',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 3.6, runNote: '8MHz・5V（これより速い条件の表の値はない）',
+      tx: null,
+      sleep: 0.15, sleepNote: 'Power-down・ウォッチドッグ停止・3V',
+      price: 2,
+      env: ['Arduino（MicroCore）', 'PlatformIO', 'MPLAB X'], prog: 'ISP（USBaspや、Arduinoを書き込み器にして書く）', pkg: 'DIP8 / SOIC8 / DFN10',
+      board: '',
+      good: 'ごく単純な制御を8ピンで（タイマー、点滅、センサーのしきい値判定など）',
+      note: 'メモリがきわめて小さい（フラッシュ1KB・RAM 64バイト）',
+      src: [['ATtiny13A データシート DS40002307A', 'https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny13A-Data-Sheet-DS40002307A.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/attiny13a']],
+      unverified: [],
+    },
+    {
+      id: 'atmega32u4', name: 'ATmega32U4', maker: 'Microchip', family: 'avr', year: 2008, yearNote: 'メーカーの発表年',
+      arch: 'AVR', cores: 1, bits: 8, fpu: false, clock: 16, clockNote: '16MHzは外付け水晶と4.5V以上が必要',
+      flash: 32, flashNote: 'ほかにEEPROM 1KB',
+      ram: 2.5,
+      vmin: 2.7, vmax: 5.5, vddNote: '2.7Vでは8MHzまで',
+      gpio: 26,
+      adcBits: 10, adcCh: 12, dac: '',
+      uart: 1, i2c: 1, spi: 1, busNote: 'USBのシリアルとは別に、UARTを1本使える',
+      touch: 0, usb: 'USB FS/LS デバイス', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 10, runNote: '8MHz・5V（16MHzは最大値27mAだけが載っている）',
+      tx: null,
+      sleep: 1, sleepNote: 'Power-down・ウォッチドッグ停止・3V',
+      price: 4,
+      env: ['Arduino', 'PlatformIO', 'MPLAB X'], prog: 'USBブートローダ / ISP', pkg: 'TQFP44 / QFN44',
+      board: 'Arduino Leonardo / SparkFun Pro Micro', boardNote: 'Leonardoは公式。Pro Microは互換品が多い',
+      good: '5Vで動くUSBキーボード・マウス・ゲームパッドの自作',
+      note: 'Arduino Leonardo／Pro Microの中身。チップ単体は割高で、ボードで買うのが一般的',
+      src: [['ATmega16U4/32U4 データシート 7766J', 'https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/atmega32u4']],
+      unverified: [],
+    },
+    {
+      id: 'attiny202', name: 'ATtiny202', maker: 'Microchip', family: 'avr', year: 2018, yearNote: 'データシートの初版',
+      arch: 'AVR（tinyAVR 0シリーズ）', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '内蔵発振だけで20MHz（4.5V以上が必要。1.8Vでは5MHzまで）',
+      flash: 2, flashNote: 'ほかにEEPROM 64バイト',
+      ram: 128 / 1024,
+      vmin: 1.8, vmax: 5.5,
+      gpio: 6, gpioNote: 'うち1本は書き込み（UPDI）兼用。ふつうに使えるのは5本',
+      adcBits: 10, adcCh: 6, dac: '',
+      uart: 1, i2c: 1, spi: 1, busNote: '8ピンなので、同時に使える組み合わせは限られる',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 9, runNote: '20MHz（内蔵発振）・5V（10MHz・3Vなら2.7mA）',
+      tx: null,
+      sleep: 0.1, sleepNote: 'Power-down・3V',
+      price: 1,
+      env: ['Arduino（megaTinyCore）', 'PlatformIO', 'MPLAB X'], prog: 'UPDI（1本線。USBシリアル変換でも書ける）', pkg: 'SOIC8',
+      board: '', boardNote: 'チップ単体で使う。秋月電子にDIP変換基板がある',
+      good: '数十円の8ピンで、UART・I²C・SPIまで使う小さな制御',
+      note: 'ATtiny85より新しい世代で安い。DIP品はない。書き込み方式がUPDIに変わり、従来のISP書き込み器は使えない',
+      src: [['ATtiny202/204/402/404/406 データシート DS40002318A', 'https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/attiny202']],
+      unverified: [],
+    },
+    // ---------- PIC系（Microchip） ----------
+    {
+      id: 'pic12f1822', name: 'PIC12F1822', maker: 'Microchip', family: 'pic', year: 2010,
+      arch: 'PIC（8bit・拡張ミッドレンジ）', cores: 1, bits: 8, fpu: false, clock: 32, clockNote: '内蔵発振だけで32MHz。1命令に4クロックかかる',
+      flash: 3.5, flashNote: '2048ワード。ほかにEEPROM 256バイト',
+      ram: 128 / 1024,
+      vmin: 1.8, vmax: 5.5, vddNote: '16MHzを超えるときは2.5V以上',
+      gpio: 6, gpioNote: 'うち1本は入力専用',
+      adcBits: 10, adcCh: 4, dac: '5bit×1',
+      uart: 1, i2c: 1, spi: 1, busNote: 'I²CとSPIは同じ1つの回路（MSSP）で、どちらか片方だけ',
+      touch: 4, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 2.2, runNote: '32MHz（内蔵発振）・3V',
+      tx: null,
+      sleep: 22, sleepNote: 'Sleep・3V（低電圧専用のLF品なら0.03µA）',
+      price: 3,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（MPLAB SNAPなどの専用書き込み器）', pkg: 'DIP8 / SOIC8 / DFN8',
+      board: '',
+      good: '8ピンでUARTやタッチ入力まで使う小さな制御',
+      note: '内蔵発振の精度が高い（±1%）。通常品はスリープ電流が大きめで、電池で長く動かすなら低電圧専用のLF品を選ぶ',
+      src: [['PIC12(L)F1822/16(L)F1823 データシート DS40001413F', 'https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/PIC12LF1822-16LF1823-Data-Sheet-40001413F.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic12f1822']],
+      unverified: [],
+    },
+    {
+      id: 'pic16f1827', name: 'PIC16F1827', maker: 'Microchip', family: 'pic', year: 2009,
+      arch: 'PIC（8bit・拡張ミッドレンジ）', cores: 1, bits: 8, fpu: false, clock: 32, clockNote: '内蔵発振だけで32MHz。1命令に4クロックかかる',
+      flash: 7, flashNote: '4096ワード。ほかにEEPROM 256バイト',
+      ram: 384 / 1024,
+      vmin: 1.8, vmax: 5.5, vddNote: '16MHzを超えるときは2.5V以上',
+      gpio: 16, gpioNote: 'うち1本は入力専用',
+      adcBits: 10, adcCh: 12, dac: '5bit×1',
+      uart: 1, i2c: 2, spi: 2, busNote: 'I²C/SPI兼用の回路（MSSP）が2つ',
+      touch: 12, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 4.2, runNote: '32MHz（内蔵発振）・3V',
+      tx: null,
+      sleep: 18, sleepNote: 'Sleep・3V（低電圧専用のLF品なら0.03µA）',
+      price: 3,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（MPLAB SNAPなどの専用書き込み器）', pkg: 'DIP18 / SOIC18 / SSOP20 / QFN28',
+      board: '',
+      good: '18ピンDIPで作る、5Vの小〜中規模の制御',
+      note: '定番の18ピン。内蔵発振の精度が高い（±1%）。通常品はスリープ電流が大きめ',
+      src: [['PIC16(L)F1826/27 データシート DS41391D', 'https://ww1.microchip.com/downloads/en/DeviceDoc/41391D.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic16f1827']],
+      unverified: [],
+    },
+    {
+      id: 'pic18f27q43', name: 'PIC18F27Q43', maker: 'Microchip', family: 'pic', year: 2020,
+      arch: 'PIC18（8bit）', cores: 1, bits: 8, fpu: false, clock: 64, clockNote: '内蔵発振だけで64MHz。1命令に4クロックかかる',
+      flash: 128, flashNote: 'ほかにEEPROM 1KB',
+      ram: 8,
+      vmin: 1.8, vmax: 5.5,
+      gpio: 25, gpioNote: 'うち1本は入力専用',
+      adcBits: 12, adcCh: 24, dac: '8bit×1',
+      uart: 5, i2c: 1, spi: 2,
+      touch: 24, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 6.7, runNote: '64MHz（内蔵発振）・3V',
+      tx: null,
+      sleep: 1.2, sleepNote: 'Sleep・3V',
+      price: 3,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（MPLAB SNAPなどの専用書き込み器）', pkg: 'DIP28 / SOIC28 / SSOP28 / QFN28',
+      board: 'PIC18F57Q43 Curiosity Nano', boardNote: '48ピンの兄弟品を搭載（27Q43そのものではない）。秋月電子で入手可',
+      good: '5Vで動く高機能な8bit。UARTを何本も使う機器など',
+      note: '現行世代のPIC18。DMAや、CPUを使わずに動くロジック回路（CLC）など周辺機能が豊富。タッチはADC入力を流用する方式',
+      src: [['PIC18F27/47/57Q43 データシート DS40002147H', 'https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/PIC18F27-47-57Q43-Microcontroller-Data-Sheet-XLP-DS40002147.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic18f27q43']],
+      unverified: [],
+    },
+    {
+      id: 'pic18f25k50', name: 'PIC18F25K50', maker: 'Microchip', family: 'pic', year: 2012,
+      arch: 'PIC18（8bit）', cores: 1, bits: 8, fpu: false, clock: 48, clockNote: '内蔵発振＋PLLで48MHz。1命令に4クロックかかる',
+      flash: 32, flashNote: 'ほかにEEPROM 256バイト',
+      ram: 2,
+      vmin: 2.3, vmax: 5.5, vddNote: '48MHzで動かすには2.7V以上',
+      gpio: 25, gpioNote: 'データシートの一覧表の値',
+      adcBits: 10, adcCh: 14, dac: '5bit×1',
+      uart: 1, i2c: 1, spi: 1, busNote: 'I²CとSPIは同じ1つの回路（MSSP）で、どちらか片方だけ',
+      touch: 14, usb: 'USB FS/LS デバイス', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 7.5, runNote: '48MHz（外部クロック）・3V。USBの電流は含まない',
+      tx: null,
+      sleep: 13, sleepNote: 'Sleep・3V（低電圧専用のLF品なら0.01µA）',
+      price: 4,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（MPLAB SNAPなどの専用書き込み器）', pkg: 'DIP28 / SOIC28 / SSOP28 / QFN28',
+      board: 'Pololu P-Star 25K50 Micro', boardNote: '秋月電子では取り扱いなし',
+      good: 'DIPのまま作る5VのUSB機器',
+      note: '水晶なしでUSBが動く。DIP28でUSB内蔵という組み合わせは貴重',
+      src: [['PIC18(L)F2X/45K50 データシート DS30000684B', 'https://ww1.microchip.com/downloads/en/DeviceDoc/30000684B.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic18f25k50']],
+      unverified: [],
+    },
+    {
+      id: 'pic32mx250', name: 'PIC32MX250F128B', maker: 'Microchip', family: 'pic', year: 2012,
+      arch: 'MIPS32 M4K', cores: 1, bits: 32, fpu: false, clock: 50, clockNote: '50MHzは専用の品種（-50）。標準品は40MHz',
+      flash: 128,
+      ram: 32,
+      vmin: 2.3, vmax: 3.6,
+      gpio: 19,
+      adcBits: 10, adcCh: 9, dac: '',
+      uart: 2, i2c: 2, spi: 2,
+      touch: 9, usb: 'USB FS OTG（ホスト/デバイス）', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 25, runNote: '50MHz・3.3V・周辺回路は停止（40MHz品は20mA）',
+      tx: null,
+      sleep: 44, sleepNote: 'Sleep・3.3V',
+      price: 4,
+      env: ['MPLAB X（XC32）'], prog: 'ICSP（MPLAB SNAPなどの専用書き込み器）', pkg: 'DIP28 / SOIC28 / SSOP28 / QFN28',
+      board: 'Microstick II', boardNote: 'ソケット式のメーカー公式ボード。販売終了の表示もある',
+      good: 'DIPのまま、USBホストや音声（I2S）まで扱う32bit',
+      note: 'DIP28の32bitでUSBホストにもなれる。5Vでは動かない（一部のピンだけ5V入力に耐える）',
+      src: [['PIC32MX1XX/2XX データシート DS60001168L', 'https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/PIC32MX1XX2XX283644-PIN_Datasheet_DS60001168L.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic32mx250f128b']],
+      unverified: ['board'],
+    },
+    {
+      id: 'pic12f629', name: 'PIC12F629', maker: 'Microchip', family: 'pic', year: 2002, yearNote: 'いちばん古いメーカー資料の年',
+      arch: 'PIC（8bit・ミッドレンジ）', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '20MHzは外付け発振子と4.5V以上が必要。内蔵発振は4MHz。1命令に4クロックかかる',
+      flash: 1.75, flashNote: '1024ワード。ほかにEEPROM 128バイト',
+      ram: 64 / 1024,
+      vmin: 2.0, vmax: 5.5, vddNote: '2.0Vでは4MHzまで',
+      gpio: 6, gpioNote: 'うち1本は入力専用',
+      adcBits: 0, adcCh: 0, adcNote: 'ADCは持たない（コンパレータが1個。ADCつきは兄弟のPIC12F675）', dac: '',
+      uart: 0, i2c: 0, spi: 0, busNote: '通信用の回路は持たない（必要ならソフトで作る）',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 2.4, runNote: '20MHz・5V（内蔵発振4MHzなら0.8mA）',
+      tx: null,
+      sleep: 0.0012, sleepNote: 'Sleep・3V（代表値。最大値は770nA）',
+      price: 2,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（PICkitなどの専用書き込み器）', pkg: 'DIP8 / SOIC8 / DFN8',
+      board: '',
+      good: 'ADCも通信も要らない、最小限のオン・オフ制御',
+      note: '古くからある8ピンの定番で、作例が多い。スリープ電流がきわめて小さい。PWM用の回路は持たない',
+      src: [['PIC12F629/675 データシート DS41190G', 'https://ww1.microchip.com/downloads/en/DeviceDoc/41190G.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic12f629']],
+      unverified: [],
+    },
+    {
+      id: 'pic12f683', name: 'PIC12F683', maker: 'Microchip', family: 'pic', year: 2003, yearNote: 'データシートの初版（予告版）',
+      arch: 'PIC（8bit・ミッドレンジ）', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '20MHzは外付け発振子と4.5V以上が必要。内蔵発振は8MHz。1命令に4クロックかかる',
+      flash: 3.5, flashNote: '2048ワード。ほかにEEPROM 256バイト',
+      ram: 128 / 1024,
+      vmin: 2.0, vmax: 5.5, vddNote: '2.0Vでは8MHzまで',
+      gpio: 6, gpioNote: 'うち1本は入力専用',
+      adcBits: 10, adcCh: 4, dac: '',
+      uart: 0, i2c: 0, spi: 0, busNote: '通信用の回路は持たない（必要ならソフトで作る）',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 2.8, runNote: '20MHz・5V（内蔵発振8MHzなら1.3mA）',
+      tx: null,
+      sleep: 0.15, sleepNote: 'Sleep・3V',
+      price: 3,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（PICkitなどの専用書き込み器）', pkg: 'DIP8 / SOIC8 / DFN8',
+      board: '',
+      good: '8ピンでADCとPWMを使う小さな制御（明るさや速度の調整など）',
+      note: 'ADCとPWM（CCP）がそろった8ピンの定番。通信用の回路は持たない',
+      src: [['PIC12F683 データシート DS41211D', 'https://ww1.microchip.com/downloads/en/DeviceDoc/41211D_.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic12f683']],
+      unverified: [],
+    },
+    {
+      id: 'pic16f887', name: 'PIC16F887', maker: 'Microchip', family: 'pic', year: 2006, yearNote: 'データシートの初版',
+      arch: 'PIC（8bit・ミッドレンジ）', cores: 1, bits: 8, fpu: false, clock: 20, clockNote: '20MHzは外付け発振子と4.5V以上が必要。内蔵発振は8MHz。1命令に4クロックかかる',
+      flash: 14, flashNote: '8192ワード。ほかにEEPROM 256バイト',
+      ram: 368 / 1024,
+      vmin: 2.0, vmax: 5.5, vddNote: '2.0Vでは8MHzまで',
+      gpio: 36, gpioNote: 'うち1本は入力専用',
+      adcBits: 10, adcCh: 14, dac: '',
+      uart: 1, i2c: 1, spi: 1, busNote: 'I²CとSPIは同じ1つの回路（MSSP）で、どちらか片方だけ',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 4, runNote: '20MHz・5V（内蔵発振8MHzなら1.9mA）',
+      tx: null,
+      sleep: 0.15, sleepNote: 'Sleep・3V',
+      price: 3,
+      env: ['MPLAB X（XC8）'], prog: 'ICSP（PICkitなどの専用書き込み器）', pkg: 'DIP40 / TQFP44 / QFN44',
+      board: '秋月 AKI-PIC16F887モジュール', boardNote: '20MHzの水晶と5Vレギュレータを搭載。USBはない',
+      good: 'ピンをたくさん使う5Vの制御（7セグLED・キーパッド・液晶など）',
+      note: '40ピンDIPの定番。ブレッドボードにさせる機種としては入出力がいちばん多い',
+      src: [['PIC16F882/883/884/886/887 データシート DS40001291H', 'https://ww1.microchip.com/downloads/en/DeviceDoc/40001291H.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/pic16f887']],
+      unverified: [],
+    },
+    // ---------- STM32系（ST）※STM32F103C8は下の「定番」の並びに書いてあるが、系統はSTM32 ----------
+    {
+      id: 'stm32c011f4', name: 'STM32C011F4P6', maker: 'STMicroelectronics', family: 'stm32', year: 2023, yearNote: 'STM32C0シリーズの発表年',
+      arch: 'Arm Cortex-M0+', cores: 1, bits: 32, fpu: false, clock: 48, clockNote: '内蔵発振だけで48MHz',
+      flash: 16, flashNote: 'F6は32KB',
+      ram: 6,
+      vmin: 2.0, vmax: 3.6,
+      gpio: 18, gpioNote: 'リセット・書き込み用と兼用のピンを含む',
+      adcBits: 12, adcCh: 13, dac: '',
+      uart: 2, i2c: 1, spi: 1,
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 3.4, runNote: '48MHz（内蔵発振）・3V・周辺回路は停止',
+      tx: null,
+      sleep: 0.019, sleepNote: 'Shutdown・3V（復帰はリセットから。Standbyなら7.45µA）',
+      price: 1, priceNote: '秋月電子で1個80円（2026年12月）',
+      env: ['STM32CubeIDE', 'Arduino（STM32duino）'], prog: 'SWD（ST-Link）/ UART・I²Cのブートローダ', pkg: 'TSSOP20',
+      board: 'STM32C0116-DK', boardNote: 'メーカー公式だが32KB品（F6）を搭載。秋月電子にF4P6のDIP変換モジュールがある',
+      good: '安い32bit。CH32V003と同じ20ピンで、STM32の開発環境を使いたいとき',
+      note: 'すべてのピンが5V入力に耐える（電源は3.3V系）。Shutdown時の電流がきわめて小さい。DIP品はない',
+      src: [['STM32C011x4/x6 データシート DS13866 Rev 5', 'https://www.st.com/resource/en/datasheet/stm32c011f4.pdf'], ['ST 製品ページ（価格）', 'https://www.st.com/en/microcontrollers-microprocessors/stm32c011f4.html'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g118189/']],
+    },
+    {
+      id: 'stm32c011j4', name: 'STM32C011J4M7', maker: 'STMicroelectronics', family: 'stm32', year: 2023, yearNote: 'STM32C0シリーズの発表年',
+      arch: 'Arm Cortex-M0+', cores: 1, bits: 32, fpu: false, clock: 48, clockNote: '内蔵発振だけで48MHz', archNote: 'STM32C011F4P6と中身は同じで、8ピンに収めたもの',
+      flash: 16, flashNote: 'J6は32KB',
+      ram: 6,
+      vmin: 2.0, vmax: 3.6,
+      gpio: 6, gpioNote: '電源以外の6本。1本に複数の機能が束ねてあり、リセット・書き込みとも兼用',
+      adcBits: 12, adcCh: 5, dac: '',
+      uart: 2, i2c: 1, spi: 1, busNote: '回路の数はF4P6と同じだが、6本のピンを分け合うので同時に使える組み合わせは限られる',
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 3.4, runNote: '48MHz（内蔵発振）・3V・周辺回路は停止',
+      tx: null,
+      sleep: 0.019, sleepNote: 'Shutdown・3V（復帰はリセットから。Standbyなら7.45µA）',
+      price: 2, priceNote: '秋月電子で1個140円（2026年12月）',
+      env: ['STM32CubeIDE', 'Arduino（STM32duino）'], prog: 'SWD（ST-Link）/ UART・I²Cのブートローダ', pkg: 'SO8N（SOP8）',
+      board: 'STM32C0116-DK', boardNote: '20ピンの兄弟品（F6）を搭載。8ピン品を載せたボードは見当たらない',
+      good: '8ピンの32bit。ごく小さな基板に処理能力を載せたいとき',
+      note: '型番末尾の7は105℃まで使える品種（J4M6は85℃まで）。すべてのピンが5V入力に耐える。DIP品はない',
+      src: [['STM32C011x4/x6 データシート DS13866 Rev 5', 'https://www.st.com/resource/en/datasheet/stm32c011j4.pdf'], ['ST 製品ページ', 'https://www.st.com/en/microcontrollers-microprocessors/stm32c011j4.html'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g118188/']],
+    },
+    {
+      id: 'stm32f303k8', name: 'STM32F303K8T6', maker: 'STMicroelectronics', family: 'stm32', year: 2014, yearNote: 'データシートの初版',
+      arch: 'Arm Cortex-M4F', cores: 1, bits: 32, fpu: true, clock: 72, clockNote: '72MHzは外付け発振子が必要。内蔵発振なら64MHz',
+      flash: 64, flashNote: 'K6は32KB',
+      ram: 16, ramNote: '12KB＋高速アクセス用4KB',
+      vmin: 2.0, vmax: 3.6, vddNote: 'DACやオペアンプを使うときは2.4V以上',
+      gpio: 25, gpioNote: 'うち15本は5V入力に耐える',
+      adcBits: 12, adcCh: 9, adcNote: 'ADCを2個内蔵（毎秒500万回の高速型）', dac: '12bit×3',
+      uart: 2, i2c: 1, spi: 1,
+      touch: 14, usb: '', usbHid: false, can: 'CAN×1',
+      wifi: '', bt: '', thread: false,
+      run: 25.2, runNote: '72MHz・3.3V・周辺回路は停止（動かすと47mA）',
+      tx: null,
+      sleep: 2.99, sleepNote: 'Standby・3.3V（アナログ電源の分を含む合計）',
+      price: 4, priceNote: '秋月電子で1個780円（2026年12月）',
+      env: ['STM32CubeIDE', 'Arduino（STM32duino）', 'PlatformIO', 'Mbed'], prog: 'SWD（ST-Link）/ UART・I²Cのブートローダ', pkg: 'LQFP32',
+      board: 'NUCLEO-F303K8', boardNote: 'メーカー公式。秋月電子で入手可',
+      good: 'アナログ処理（高速ADC・DAC・オペアンプ・コンパレータ）や小数計算',
+      note: 'USBは持たない。Arduino Nanoと同じ形の開発ボード NUCLEO-F303K8 の中身。DIP品はない',
+      src: [['STM32F303x6/x8 データシート DS9866 Rev 8', 'https://www.st.com/resource/en/datasheet/stm32f303k8.pdf'], ['ST 製品ページ（価格）', 'https://www.st.com/en/microcontrollers-microprocessors/stm32f303k8.html'], ['価格（秋月電子）', 'https://akizukidenshi.com/catalog/g/g110790/']],
+    },
+    // ---------- 定番・その他 ----------
+    {
+      id: 'rp2040', name: 'RP2040', maker: 'Raspberry Pi', family: 'other', year: 2021,
+      arch: 'Arm Cortex-M0+', cores: 2, bits: 32, fpu: false, clock: 133,
+      flash: null, flashExt: 2048, flashNote: 'Raspberry Pi Picoは2MB搭載（最大16MB）',
+      ram: 264,
+      vmin: 1.62, vmax: 3.63, vddNote: 'I/O電源の範囲。ふつうは3.3Vで使う',
+      gpio: 30,
+      adcBits: 12, adcCh: 4, dac: '',
+      uart: 2, i2c: 2, spi: 2, busNote: 'PIO（プログラムできるI/O）で通信を増やせる',
+      touch: 0, usb: 'USB 1.1 ホスト/デバイス', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 28, runNote: '125MHz・2コアで計算中の目安（データシートのグラフからの読み取り。表の値はない）',
+      tx: null,
+      sleep: 180, sleepNote: 'DORMANT（コア電源だけの値）',
+      price: 2,
+      env: ['Pico SDK', 'MicroPython', 'CircuitPython', 'Arduino', 'PlatformIO'], prog: 'USB（ドラッグ＆ドロップで書き込み）/ SWD', pkg: 'QFN56',
+      board: 'Raspberry Pi Pico / Seeed XIAO RP2040', boardNote: 'Picoは公式。どちらも秋月電子で入手可',
+      good: 'USB機器の自作、MicroPython入門、タイミングの厳しい信号づくり（PIO）',
+      note: 'Raspberry Pi Picoの中身。無線はない（Pico Wは別チップを追加している）。スリープ電流は大きめ',
+      src: [['RP2040 データシート', 'https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf'], ['発売時の価格（公式ブログ）', 'https://www.raspberrypi.com/news/raspberry-pi-rp2040-on-sale/']],
+      unverified: ['run'],
+    },
+    {
+      id: 'rp2350', name: 'RP2350', maker: 'Raspberry Pi', family: 'other', year: 2024,
+      arch: 'Arm Cortex-M33 / RISC-V Hazard3', cores: 2, bits: 32, fpu: true, clock: 150, archNote: '起動時にArmかRISC-Vかを選べる',
+      flash: null, flashExt: 4096, flashNote: 'Raspberry Pi Pico 2は4MB搭載。2MB内蔵の品種（RP2354）もある',
+      ram: 520,
+      vmin: 1.62, vmax: 3.63, vddNote: 'I/O電源の範囲。ふつうは3.3Vで使う',
+      gpio: 30, gpioNote: 'RP2350A。RP2350Bは48本',
+      adcBits: 12, adcCh: 4, adcNote: 'RP2350Bは8ch', dac: '',
+      uart: 2, i2c: 2, spi: 2, busNote: 'PIO（プログラムできるI/O）で通信を増やせる',
+      touch: 0, usb: 'USB 1.1 ホスト/デバイス', usbHid: true, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 11.8, runNote: '150MHz・1コアでベンチマーク実行',
+      tx: null,
+      sleep: 57, sleepNote: 'いちばん深い省電力状態（外付けフラッシュを含む全電源の合計）',
+      price: 2,
+      env: ['Pico SDK', 'MicroPython', 'CircuitPython', 'Arduino', 'PlatformIO'], prog: 'USB（ドラッグ＆ドロップで書き込み）/ SWD', pkg: 'QFN60 / QFN80',
+      board: 'Raspberry Pi Pico 2 / Seeed XIAO RP2350', boardNote: 'Pico 2は公式。どちらも秋月電子で入手可',
+      good: 'RP2040で足りなくなったとき。小数計算・画面出力・USB機器',
+      note: 'Raspberry Pi Pico 2の中身。3.3V給電中は多くのピンが5V入力に耐える（ADC兼用ピンを除く）。署名つき起動などのセキュリティ機能つき',
+      src: [['RP2350 データシート', 'https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf'], ['発売時の価格（公式ブログ）', 'https://www.raspberrypi.com/news/raspberry-pi-pico-2-our-new-5-microcontroller-board-on-sale-now/']],
+      unverified: [],
+    },
+    {
+      id: 'atmega328p', name: 'ATmega328P', maker: 'Microchip', family: 'avr', year: 2007, yearNote: 'メーカーの発表年',
+      arch: 'AVR', cores: 1, bits: 8, fpu: false, clock: 20,
+      flash: 32, flashNote: 'ほかにEEPROM 1KB',
+      ram: 2,
+      vmin: 1.8, vmax: 5.5, vddNote: '20MHzで動かすには4.5V以上が必要',
+      gpio: 23,
+      adcBits: 10, adcCh: 8, adcNote: 'DIP品は6ch', dac: '',
+      uart: 1, i2c: 1, spi: 1,
+      touch: 0, usb: '', usbHid: false, can: '',
+      wifi: '', bt: '', thread: false,
+      run: 5.2, runNote: '8MHz・5V（20MHzでの表の値はない）',
+      tx: null,
+      sleep: 0.1, sleepNote: 'Power-down・ウォッチドッグ停止・3V',
+      price: 3,
+      env: ['Arduino', 'PlatformIO'], prog: 'ISP（SPI）。Arduino UnoはUARTブートローダ', pkg: 'DIP28 / TQFP32 / QFN',
+      board: 'Arduino Uno R3', boardNote: '公式。互換機が多い',
+      good: '5Vの部品を扱う入門・小さな制御。Arduino Unoの中身',
+      note: 'DIP品はブレッドボードに直接させる。メーカーのページでは「新規設計には非推奨」。性能のわりに価格は高め',
+      src: [['ATmega328P データシート DS40002061B', 'https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf'], ['Microchip 製品ページ（価格）', 'https://www.microchip.com/en-us/product/atmega328p']],
+      unverified: [],
+    },
+    {
+      id: 'stm32f103', name: 'STM32F103C8', maker: 'STMicroelectronics', family: 'stm32', year: 2007,
+      arch: 'Arm Cortex-M3', cores: 1, bits: 32, fpu: false, clock: 72,
+      flash: 64, flashNote: 'STM32F103CBは128KB',
+      ram: 20,
+      vmin: 2.0, vmax: 3.6,
+      gpio: 37,
+      adcBits: 12, adcCh: 10, dac: '',
+      uart: 3, i2c: 2, spi: 2,
+      touch: 0, usb: 'USB FS デバイス', usbHid: true, can: 'CAN×1（USBと資源を共有）',
+      wifi: '', bt: '', thread: false,
+      run: 36, runNote: '72MHz・周辺回路すべてON（OFFなら27mA）',
+      tx: null,
+      sleep: 2, sleepNote: 'Standby・3.3V',
+      price: 4, priceNote: 'ST純正のSTM32F103C8T6がDigiKeyで1個$8.81（2026年12月。税・送料別）',
+      env: ['STM32Cube', 'Arduino', 'PlatformIO'], prog: 'SWD（ST-Link）/ UARTブートローダ', pkg: 'LQFP48',
+      board: 'Blue Pill / NUCLEO-F103RB', boardNote: 'Blue Pillはコミュニティの定番ボード。Nucleoは兄弟品（RB）を搭載',
+      good: 'USBやCANを使う32bitの定番。資料や作例が多い',
+      note: '通称「Blue Pill」ボードの中身。ほとんどのピンが5V入力に耐える。互換チップも多く出回っている',
+      src: [['STM32F103x8/xB データシート DS5319 Rev 20', 'https://www.st.com/resource/en/datasheet/stm32f103c8.pdf'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/stmicroelectronics/STM32F103C8T6/1646338']],
+    },
+    {
+      id: 'nrf52840', name: 'nRF52840', maker: 'Nordic Semiconductor', family: 'other', year: 2018, yearNote: '製品仕様書の初版',
+      arch: 'Arm Cortex-M4F', cores: 1, bits: 32, fpu: true, clock: 64,
+      flash: 1024,
+      ram: 256,
+      vmin: 1.7, vmax: 3.6, vddNote: '高電圧モードなら2.5〜5.5Vを直接入れられる（I/Oは3.3V系のまま）',
+      gpio: 48,
+      adcBits: 12, adcCh: 8, dac: '',
+      uart: 2, i2c: 2, spi: 4, busNote: 'ほかにQSPI・I2S・PDM（デジタルマイク）',
+      touch: 0, usb: 'USB FS デバイス', usbHid: true, can: '',
+      wifi: '', bt: 'BLE 5', thread: true,
+      run: 3.3, runNote: '64MHz・ベンチマーク実行・DC/DC使用',
+      tx: 16.4, txNote: '+8dBm・DC/DC使用（0dBmなら6.4mA）',
+      sleep: 0.4, sleepNote: 'System OFF（RAM保持なし）',
+      price: 4, priceNote: 'DigiKeyで1個$8.31（2026年12月。税・送料別）',
+      env: ['nRF Connect SDK（Zephyr）', 'Arduino', 'CircuitPython', 'PlatformIO'], prog: 'SWD（J-Link等）。ボードによってはUSBブートローダ', pkg: 'aQFN73 / QFN48',
+      board: 'nRF52840 DK / Seeed XIAO nRF52840', boardNote: 'DKはメーカー公式。XIAOは秋月電子で入手可',
+      good: '電池で長く動かすBLE機器。無線の自作キーボードの定番',
+      note: '無線・動作時とも消費電流がけた違いに小さい。NFCタグ機能も内蔵',
+      src: [['nRF52840 製品仕様書 v1.11', 'https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html'], ['価格（DigiKey）', 'https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF52840-QIAA-R/7725407']],
+    },
+  ];
+
+  // データの書き間違いを見つけやすくする（機種を追加したときの確認用。コンソールに出る）
+  {
+    const required = ['id', 'name', 'maker', 'family', 'arch', 'cores', 'bits', 'clock', 'ram', 'vmin', 'vmax'];
+    const seen = new Set();
+    CHIPS.forEach(c => {
+      const missing = required.filter(k => c[k] === undefined || c[k] === null);
+      if (missing.length) console.warn('[mcuCompare] ' + (c.name || c.id) + ': 必須項目がありません → ' + missing.join(', '));
+      if (seen.has(c.id)) console.warn('[mcuCompare] id が重複しています → ' + c.id);
+      if (!FAMILIES[c.family]) console.warn('[mcuCompare] ' + c.name + ': family が FAMILIES にありません → ' + c.family);
+      seen.add(c.id);
+    });
+  }
+  const chipById = id => CHIPS.find(c => c.id === id);
+
+  // ===== 表示用の部品 =====
+  const UNKNOWN = '<span class="none">未確認</span>';
+  const NONE = '<span class="none">なし</span>';
+  const isUnknown = v => v === null || v === undefined;
+  // 1KB未満はバイトで出す（ATtinyやPICの小さなRAM用）
+  const fmtKB = kb => (kb >= 1024 ? +(kb / 1024).toFixed(1) + ' MB' : (kb < 1 ? Math.round(kb * 1024) + ' バイト' : kb + ' KB'));
+  const unv = (c, key) => ((c.unverified || []).includes(key) ? '<span class="unv" title="公式資料で確認できていない値です">?</span>' : '');
+  const sub = s => (s ? '<span class="tsub">' + esc(s) + '</span>' : '');
+  const val = s => '<span class="tval">' + s + '</span>';
+  // 文字で書く機能（'' = なし、null = 未確認）
+  // 同じ置き場の別ページへのURL。公開版(htmlpreview)では「?https://github.com/…/ファイル名」の形にする
+  const pageUrl = file => (/^\?https?:/i.test(location.search)
+    ? location.origin + location.pathname + location.search.replace(/[^/]+$/, file)
+    : file);
+  const moreLink = c => (c.more ? '<span class="tsub"><a href="' + esc(pageUrl(c.more[1])) + '">→ ' + esc(c.more[0]) + '</a></span>' : '');
+  const textOrNone = v => (isUnknown(v) ? UNKNOWN : (v === '' || v === 0 || v === false ? NONE : esc(v)));
+  const yesNo = (v, yes = 'あり', no = 'なし') => (isUnknown(v) ? UNKNOWN : (v ? '<span class="yes">○ ' + yes + '</span>' : '<span class="no">× ' + no + '</span>'));
+  // 品種の一覧。variants の1件は [型番の末尾, フラッシュMB, PSRAM MB, 補足]（フラッシュ0＝内蔵なし）
+  const fmtMB = mb => (mb >= 1 ? mb + 'MB' : Math.round(mb * 1024) + 'KB');
+  const variantsHtml = c => (c.variants
+    ? c.variants.map(([code, fl, ps, note]) => '<span class="vline"><b>' + esc(code) + '</b> '
+        + (fl ? 'フラッシュ' + fmtMB(fl) : 'フラッシュなし（外付け）') + (ps ? '＋PSRAM ' + fmtMB(ps) : '')
+        + (note ? '<span class="tsub">' + esc(note) + '</span>' : '') + '</span>').join('') + sub(c.variantsNote)
+    : '<span class="tsub">品種の一覧は未収録</span>');
+  const flashHtml = c => {
+    if (!isUnknown(c.flash)) return val(fmtKB(c.flash)) + sub(c.flashNote);
+    if (c.flash === null && (c.flashExt || c.flashNote)) return val('外付け') + sub(c.flashNote || (c.flashExt ? fmtKB(c.flashExt) + 'が一般的' : ''));
+    return UNKNOWN;
+  };
+  const radioPills = c => {
+    const p = [];
+    if (c.wifi) p.push('<span class="pill p-wifi">' + esc(c.wifi) + '</span>');
+    if (c.bt) p.push('<span class="pill p-bt">' + esc(c.bt) + '</span>');
+    if (c.thread) p.push('<span class="pill p-thread">Thread/Zigbee</span>');
+    return p.length ? p.join('') : '<span class="pill p-none">無線なし</span>';
+  };
+  // 3 → "3.0"、1.75 → "1.75"（小数2桁までは丸めずに出す）
+  const fmtV = v => (Number.isInteger(v) ? v.toFixed(1) : String(+v.toFixed(2)));
+  const fmtVolt = c => fmtV(c.vmin) + '〜' + fmtV(c.vmax) + ' V';
+  // DIPパッケージがあるか（pkg に「DIP」の文字があれば「ある」。項目を別に書かなくてよい）
+  const hasDip = c => /DIP/i.test(c.pkg || '');
+  // モジュールかどうか（pkg に「モジュール」の文字があればモジュール扱い）
+  const isModule = c => /モジュール/.test(c.pkg || '');
+  const hasRadio = c => !!(c.wifi || c.bt || c.thread);
+  // 0.1µA未満は nA に直して出す
+  const fmtCurrent = (v, unit) => (isUnknown(v) ? UNKNOWN
+    : val(unit === 'µA' && v < 0.1 ? +(v * 1000).toFixed(1) + ' nA' : (v >= 100 ? v.toFixed(0) : +v.toFixed(2)) + ' ' + unit));
+
+  // ===== 比較表の項目定義 =====
+  // html: セルの中身 / cmp: 「違う項目」の判定に使う文字列 / num: 数値（棒と「いちばん有利」の判定用）/ better: 大きいほうが有利なら 'high'、小さいほうなら 'low'
+  const FIELDS = [
+    { group: '基本' },
+    { key: 'year', label: '登場した年', html: c => (isUnknown(c.year) ? UNKNOWN : c.year + '年') + sub(c.yearNote) + unv(c, 'year'), cmp: c => c.year },
+    { key: 'arch', label: 'CPUコア', html: c => esc(c.arch) + (c.cores > 1 ? ' ×' + c.cores : '') + sub(c.archNote) + unv(c, 'arch'), cmp: c => c.arch + c.cores },
+    { key: 'bits', label: 'ビット数', html: c => c.bits + ' bit', cmp: c => c.bits },
+    { key: 'clock', label: '最大クロック', html: c => val(c.clock + ' MHz') + sub(c.clockNote) + unv(c, 'clock'), cmp: c => c.clock, num: c => c.clock, better: 'high' },
+    { key: 'fpu', label: 'FPU（小数計算の専用回路）', html: c => yesNo(c.fpu) + unv(c, 'fpu'), cmp: c => c.fpu },
+    { group: 'メモリ' },
+    { key: 'flash', label: 'フラッシュ（プログラム保存）', html: c => flashHtml(c) + unv(c, 'flash'), cmp: c => (isUnknown(c.flash) ? 'ext' + c.flashExt : c.flash), num: c => c.flash, better: 'high' },
+    { key: 'ram', label: 'RAM', html: c => val(fmtKB(c.ram)) + sub(c.ramNote) + unv(c, 'ram'), cmp: c => c.ram, num: c => c.ram, better: 'high' },
+    { key: 'variants', label: '品種（フラッシュ・PSRAM違いの型番）', only: c => !!c.variants, html: c => variantsHtml(c), cmp: c => (c.variants || []).map(v => v[0]).join() },
+    { group: '電源・消費電流' },
+    { key: 'volt', label: '動作電圧', html: c => val(fmtVolt(c)) + sub(c.vddNote) + unv(c, 'volt'), cmp: c => c.vmin + '-' + c.vmax },
+    { key: 'v5', label: '5Vで動く', html: c => yesNo(c.vmax >= 5, '動く', '動かない'), cmp: c => c.vmax >= 5 },
+    { key: 'run', label: '動作時の電流（無線OFF）', html: c => fmtCurrent(c.run, 'mA') + sub(c.runNote) + unv(c, 'run'), cmp: c => c.run, num: c => c.run, better: 'low' },
+    { key: 'tx', label: '無線送信時のピーク電流', html: c => (c.tx === null && !c.wifi && !c.bt && !c.thread ? NONE : fmtCurrent(c.tx, 'mA') + sub(c.txNote)) + unv(c, 'tx'), cmp: c => c.tx },
+    { key: 'sleep', label: 'スリープ時の電流', html: c => fmtCurrent(c.sleep, 'µA') + sub(c.sleepNote) + unv(c, 'sleep'), cmp: c => c.sleep, num: c => c.sleep, better: 'low' },
+    { group: '入出力' },
+    { key: 'gpio', label: 'GPIOの本数（最大）', html: c => (isUnknown(c.gpio) ? UNKNOWN : val(c.gpio + ' 本')) + sub(c.gpioNote) + unv(c, 'gpio'), cmp: c => c.gpio, num: c => c.gpio, better: 'high' },
+    { key: 'adc', label: 'ADC（電圧を読む）', html: c => (isUnknown(c.adcBits) ? UNKNOWN : (c.adcBits ? val(c.adcBits + ' bit × ' + c.adcCh + ' ch') : NONE)) + sub(c.adcNote) + unv(c, 'adc'), cmp: c => c.adcBits + 'x' + c.adcCh },
+    { key: 'dac', label: 'DAC（電圧を出す）', html: c => textOrNone(c.dac) + unv(c, 'dac'), cmp: c => c.dac },
+    { key: 'touch', label: 'タッチ入力', html: c => (isUnknown(c.touch) ? UNKNOWN : (c.touch ? esc(c.touch + ' ch') : NONE)) + unv(c, 'touch'), cmp: c => c.touch },
+    { group: '通信（有線）' },
+    { key: 'bus', label: 'UART / I²C / SPI の本数', html: c => ([c.uart, c.i2c, c.spi].some(isUnknown) ? UNKNOWN : val(c.uart + ' / ' + c.i2c + ' / ' + c.spi)) + sub(c.busNote) + unv(c, 'bus'), cmp: c => [c.uart, c.i2c, c.spi].join('/') },
+    { key: 'usb', label: 'USB', html: c => textOrNone(c.usb) + unv(c, 'usb'), cmp: c => c.usb },
+    { key: 'usbHid', label: 'USB機器を自作できる', html: c => yesNo(c.usbHid, 'できる', 'できない') + unv(c, 'usbHid'), cmp: c => c.usbHid },
+    { key: 'can', label: 'CAN', html: c => textOrNone(c.can) + unv(c, 'can'), cmp: c => c.can },
+    { group: '無線' },
+    { key: 'wifi', label: 'Wi-Fi', html: c => textOrNone(c.wifi) + unv(c, 'wifi'), cmp: c => c.wifi },
+    { key: 'bt', label: 'Bluetooth', html: c => textOrNone(c.bt) + unv(c, 'bt'), cmp: c => c.bt },
+    { key: 'thread', label: 'Thread / Zigbee', html: c => yesNo(c.thread, '対応', '非対応') + unv(c, 'thread'), cmp: c => c.thread },
+    { key: 'giteki', label: '技適（日本の電波の認証）',
+      html: c => (!hasRadio(c) ? '<span class="none">無線なし</span>'
+        : (isUnknown(c.giteki) ? (isModule(c) ? UNKNOWN : '<span class="none">チップ単体は対象外（認証済みのモジュールを使う）</span>')
+          : yesNo(c.giteki, '認証あり', '認証なし') + sub(c.gitekiNote))) + unv(c, 'giteki'),
+      cmp: c => (hasRadio(c) ? (isUnknown(c.giteki) ? 'n/a' : c.giteki) : 'none') },
+    { group: '開発・入手' },
+    { key: 'env', label: '開発環境', html: c => (c.env && c.env.length ? esc(c.env.join('、')) : UNKNOWN) + unv(c, 'env'), cmp: c => (c.env || []).join() },
+    { key: 'prog', label: '書き込み方法', html: c => textOrNone(c.prog) + unv(c, 'prog'), cmp: c => c.prog },
+    { key: 'pkg', label: 'パッケージ', html: c => textOrNone(c.pkg) + unv(c, 'pkg'), cmp: c => c.pkg },
+    { key: 'dip', label: 'DIP品（ブレッドボードにさせる）', html: c => (isUnknown(c.pkg) ? UNKNOWN : yesNo(hasDip(c), 'ある', 'ない')), cmp: c => hasDip(c) },
+    { key: 'price', label: '価格の目安（1個）', html: c => (isUnknown(c.price) ? UNKNOWN : esc(PRICE_TIERS[c.price])) + sub(c.priceNote) + unv(c, 'price'), cmp: c => c.price, num: c => c.price, better: 'low', noBar: true },
+    { group: 'まとめ' },
+    { key: 'board', label: '代表的な開発ボード', html: c => (isUnknown(c.board) ? UNKNOWN
+      : (c.board === '' ? '定番のボードはない' + sub(c.boardNote || 'チップ単体をブレッドボードなどで使う') : esc(c.board) + sub(c.boardNote))) + unv(c, 'board'), cmp: c => c.board },
+    { key: 'good', label: '向いている用途', html: c => textOrNone(c.good), cmp: c => c.good },
+    { key: 'note', label: '特徴・注意点', html: c => textOrNone(c.note) + moreLink(c), cmp: c => c.note },
+  ];
+
+  // ===== 一覧表の列 =====
+  // sort: 並べ替えに使う値（null は常に末尾）
+  const LIST_COLS = [
+    { key: 'name', label: '機種', sort: c => c.name.toLowerCase(),
+      html: c => '<span class="cname"><span class="fam" style="background:' + FAMILIES[c.family].color + '"></span>' + esc(c.name) + '</span>' + sub(c.maker + (c.year ? '・' + c.year + '年' : '')) },
+    { key: 'cpu', label: 'CPU', sort: c => c.clock * c.cores,
+      html: c => val(c.clock + ' MHz' + (c.cores > 1 ? ' ×' + c.cores : '')) + sub(c.arch + (c.fpu ? '・FPU' : '')) + unv(c, 'clock') },
+    { key: 'flash', label: 'フラッシュ', sort: c => (isUnknown(c.flash) ? (c.flashExt || null) : c.flash), html: c => flashHtml(c) + unv(c, 'flash') },
+    { key: 'ram', label: 'RAM', sort: c => c.ram, html: c => val(fmtKB(c.ram)) + unv(c, 'ram') },
+    { key: 'volt', label: '電圧', sort: c => c.vmax,
+      html: c => val(fmtVolt(c)) + (c.vmax >= 5 ? '<span class="tsub" style="color:#a6e3a1;">5Vで動く</span>' : '') + unv(c, 'volt') },
+    { key: 'gpio', label: 'GPIO', sort: c => c.gpio, html: c => (isUnknown(c.gpio) ? UNKNOWN : val(c.gpio + ' 本')) + unv(c, 'gpio') },
+    { key: 'adc', label: 'ADC', sort: c => (isUnknown(c.adcBits) ? null : c.adcBits * 100 + (c.adcCh || 0)),
+      html: c => (isUnknown(c.adcBits) ? UNKNOWN : (c.adcBits ? val(c.adcBits + 'bit×' + c.adcCh) : NONE)) + (c.dac ? sub('DAC ' + c.dac) : '') + unv(c, 'adc') },
+    { key: 'usb', label: 'USB', sort: c => (c.usbHid ? 2 : (c.usb ? 1 : 0)),
+      html: c => (isUnknown(c.usb) ? UNKNOWN : (c.usb ? esc(c.usb) + (c.usbHid ? '<span class="tsub" style="color:#a6e3a1;">USB機器を自作可</span>' : '<span class="tsub">書き込み・シリアル用</span>') : NONE)) + unv(c, 'usb') },
+    { key: 'radio', label: '無線', sort: c => (c.wifi ? 4 : 0) + (c.bt ? 2 : 0) + (c.thread ? 1 : 0), html: radioPills },
+    { key: 'sleep', label: 'スリープ電流', sort: c => c.sleep, html: c => fmtCurrent(c.sleep, 'µA') + unv(c, 'sleep') },
+    { key: 'price', label: '価格の目安', sort: c => c.price, html: c => (isUnknown(c.price) ? UNKNOWN : esc(PRICE_TIERS[c.price])) + unv(c, 'price') },
+  ];
+
+  // ===== 絞り込み =====
+  const FILTERS = [
+    { id: 'wifi', label: 'Wi-Fi', test: c => !!c.wifi },
+    { id: 'bt', label: 'Bluetooth', test: c => !!c.bt },
+    { id: 'thread', label: 'Thread / Zigbee', test: c => c.thread === true },
+    { id: 'usb', label: 'USBあり', test: c => !!c.usb },
+    { id: 'hid', label: 'USB機器を自作できる', test: c => c.usbHid === true },
+    { id: 'v5', label: '5Vで動く', test: c => c.vmax >= 5 },
+    { id: 'dip', label: 'DIP品がある', test: hasDip },
+    { id: 'module', label: 'モジュール（アンテナつき）', test: isModule },
+    { id: 'can', label: 'CAN', test: c => !!c.can },
+    { id: 'fpu', label: 'FPUあり', test: c => c.fpu === true },
+    { id: 'multi', label: 'マルチコア', test: c => c.cores > 1 },
+    { id: 'arduino', label: 'Arduinoで開発できる', test: c => (c.env || []).some(e => /^Arduino/.test(e)) },
+    { id: 'lowv', label: '1.8Vで動く', test: c => !isUnknown(c.vmin) && c.vmin <= 1.8 },
+    { id: 'pin8', label: '8ピン品がある', test: c => /(?:DIP|SOIC|SOP|SO|DFN)8(?!\d)/.test(c.pkg || '') },
+    { id: 'lowsleep', label: 'スリープ10µA以下', test: c => !isUnknown(c.sleep) && c.sleep <= 10 },
+    { id: 'cheap', label: '100円前後まで', test: c => !isUnknown(c.price) && c.price <= 2 },
+  ];
+  const MAX_CMP = 4;
+
+  // ===== 状態 =====
+  // sel: 比較に選んだ機種のid / f: 有効な絞り込みのid / sort: 一覧表を並べ替える列（''=データの並び順）/ dir: 'asc'|'desc' / diff: 違う項目だけ表示
+  const DEFAULT_STATE = () => ({ sel: [], f: [], sort: '', dir: 'asc', diff: false });
+  let state = DEFAULT_STATE();
+
+  const LS_KEY = 'mcuCompare.settings';
+  // htmlpreview経由（?https://github.com/...）では、URLの「?」以降がプレビューするファイルの指定に使われている。
+  // そこに設定を書くと表示が壊れるので、その場合は「#」以降（ハッシュ）に設定を入れる
+  const VIA_PREVIEW = /^\?https?:/i.test(location.search);
+  const STATE_KEYS = ['sel', 'f', 'sort', 'dir', 'diff'];
+  const encodeState = s => ({ sel: s.sel.join(','), f: s.f.join(','), sort: s.sort, dir: s.dir, diff: s.diff ? '1' : '0' });
+  // 保存されていた値を検証しながら取り込む（消えた機種のidや知らない絞り込みは捨てる）
+  function decodeState(o) {
+    const s = DEFAULT_STATE();
+    if (!o) return s;
+    const list = v => (typeof v === 'string' ? v.split(',').filter(Boolean) : []);
+    s.sel = list(o.sel).filter(id => chipById(id)).slice(0, MAX_CMP);
+    s.f = list(o.f).filter(id => FILTERS.some(x => x.id === id));
+    if (LIST_COLS.some(c => c.key === o.sort)) s.sort = o.sort;
+    s.dir = o.dir === 'desc' ? 'desc' : 'asc';
+    s.diff = o.diff === '1';
+    return s;
+  }
+  function saveState() {
+    const o = encodeState(state);
+    try { localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (_) {}
+    // 必ず絶対URLで書き換える：htmlpreviewが差し込む<base>のせいで、相対URLだと別オリジン扱いになり例外になる。
+    // URL共有はおまけ機能なので、失敗しても表示は止めない
+    try {
+      const q = new URLSearchParams(o).toString();
+      const noHash = location.href.split('#')[0];
+      history.replaceState(null, '', VIA_PREVIEW ? noHash + '#' + q : noHash.split('?')[0] + '?' + q);
+    } catch (_) {}
+  }
+  function stateFromUrl() {
+    const q = new URLSearchParams(VIA_PREVIEW ? location.hash.replace(/^#/, '') : location.search);
+    return [...q.keys()].some(k => STATE_KEYS.includes(k)) ? Object.fromEntries(q) : null;
+  }
+  function loadState() {
+    const fromUrl = stateFromUrl();
+    if (fromUrl) return decodeState(fromUrl);
+    try { return decodeState(JSON.parse(localStorage.getItem(LS_KEY) || 'null')); } catch (_) { return DEFAULT_STATE(); }
+  }
+
+  // ===== 描画 =====
+  // 絞り込みは「隠す」のではなく「薄くする」：機種名が消えて選べなくなることがないようにするため
+  const activeTests = () => FILTERS.filter(x => state.f.includes(x.id)).map(x => x.test);
+  const matches = c => activeTests().every(t => t(c));
+  // 一覧表の並び：絞り込みに当てはまる機種を先に、その中で選んだ列の順に並べる
+  const orderedChips = () => {
+    const col = LIST_COLS.find(c => c.key === state.sort);
+    const sign = state.dir === 'desc' ? -1 : 1;
+    // 値が無いものは、昇順でも降順でも末尾に置く
+    const byCol = (a, b) => {
+      if (!col) return 0;
+      const va = col.sort(a), vb = col.sort(b);
+      if (isUnknown(va) && isUnknown(vb)) return 0;
+      if (isUnknown(va)) return 1;
+      if (isUnknown(vb)) return -1;
+      return (va < vb ? -1 : va > vb ? 1 : 0) * sign;
+    };
+    const famOrder = Object.keys(FAMILIES);
+    const famIndex = c => famOrder.indexOf(c.family);
+    return CHIPS.map((c, k) => ({ c, k, hit: matches(c) }))
+      .sort((a, b) => (b.hit - a.hit) || byCol(a.c, b.c) || (famIndex(a.c) - famIndex(b.c)) || (a.k - b.k));
+  };
+
+  function renderControls() {
+    // 機種名のボタン（系統ごとに1行）
+    $('chipPicker').innerHTML = Object.entries(FAMILIES).map(([k, f]) => {
+      const chips = CHIPS.filter(c => c.family === k);
+      if (!chips.length) return '';
+      return '<div class="pick-row"><span class="plabel"><span class="fam" style="background:' + f.color + '"></span>' + esc(f.label) + '</span>'
+        + chips.map(c => '<button class="btn btn-chip' + (state.sel.includes(c.id) ? ' active' : '') + (matches(c) ? '' : ' dim') + '" data-chip="' + c.id + '">' + esc(c.name) + '</button>').join('')
+        + '</div>';
+    }).join('');
+    $('filterRow').innerHTML = FILTERS.map(x =>
+      '<button class="btn btn-sm' + (state.f.includes(x.id) ? ' active' : '') + '" data-filter="' + x.id + '">' + esc(x.label) + '</button>').join('');
+    $('btnFilterClear').disabled = !state.f.length;
+    $('btnDiffOnly').classList.toggle('active', state.diff);
+
+    const activeLabels = FILTERS.filter(x => state.f.includes(x.id)).map(x => x.label);
+    const jump = '<a href="#listSection" data-jump="listSection">全機種の一覧表 ↓</a>';
+    $('pickInfo').innerHTML = (activeLabels.length
+      ? '絞り込み中（' + activeLabels.map(esc).join(' かつ ') + '）：薄くなっている機種は条件に合いませんが、押せば比較には入れられます。絞り込みは ' + jump + ' の上で変えられます。'
+      : '全<b>' + CHIPS.length + '機種</b>。機能で絞り込みたいときは、' + jump + ' の上にあるボタンを使ってください。')
+      + (state.sel.length ? '<br>比較に選択中：<b>' + state.sel.map(id => esc(chipById(id).name)).join('、') + '</b>' : '');
+  }
+
+  function renderList() {
+    const list = orderedChips();
+    $('listHead').innerHTML = '<th class="nosort">比較</th>' + LIST_COLS.map(col =>
+      '<th data-sort="' + col.key + '">' + esc(col.label)
+      + (state.sort === col.key ? '<span class="arrow">' + (state.dir === 'desc' ? '▼' : '▲') + '</span>' : '') + '</th>').join('');
+    $('listBody').innerHTML = list.map(({ c, hit }) => {
+      const on = state.sel.includes(c.id);
+      const cls = [on ? 'sel' : '', hit ? '' : 'dim'].filter(Boolean).join(' ');
+      return '<tr data-id="' + c.id + '"' + (cls ? ' class="' + cls + '"' : '') + '>'
+        + '<td class="ck"><input type="checkbox" aria-label="' + esc(c.name) + 'を比較に入れる"' + (on ? ' checked' : '') + '></td>'
+        + LIST_COLS.map(col => '<td>' + col.html(c) + '</td>').join('') + '</tr>';
+    }).join('');
+    const hitCount = list.filter(x => x.hit).length;
+    const sortCol = LIST_COLS.find(c => c.key === state.sort);
+    const hitNames = list.filter(x => x.hit).map(x => esc(x.c.name));
+    $('listInfo').innerHTML = (state.f.length
+      ? '絞り込み中（' + FILTERS.filter(x => state.f.includes(x.id)).map(x => esc(x.label)).join(' かつ ') + '）：<b>' + hitCount + '機種</b>が当てはまります'
+        + (hitCount ? '（' + hitNames.join('、') + '）。当てはまる機種を上に表示しています' : '。条件を減らしてみてください')
+      : '全<b>' + CHIPS.length + '機種</b>。上のボタンで絞り込むと、当てはまる機種が上に集まります')
+      + (sortCol ? '／並び順：' + esc(sortCol.label) + 'の' + (state.dir === 'desc' ? '大きい順' : '小さい順') : '／並び順：系統ごと');
+  }
+
+  function renderCompare() {
+    const chips = state.sel.map(chipById).filter(Boolean);
+    if (!chips.length) {
+      $('cmpHead').innerHTML = '';
+      $('cmpBody').innerHTML = '';
+      $('cmpInfo').innerHTML = 'まだ機種が選ばれていません。<b>上の「機種を選ぶ」で機種名を押してください</b>（' + MAX_CMP + '機種まで並べられます）。';
+      return;
+    }
+    $('cmpHead').innerHTML = '<tr><th></th>' + chips.map(c =>
+      '<th class="chip"><span class="fam" style="background:' + FAMILIES[c.family].color + '"></span>' + esc(c.name)
+      + '<span class="cmaker">' + esc(c.maker) + '</span>'
+      + '<button class="btn btn-sm" data-remove="' + c.id + '" style="margin-top:4px;">外す</button></th>').join('') + '</tr>';
+    let diffCount = 0;
+    const rows = [];
+    let pendingGroup = null;
+    FIELDS.forEach(f => {
+      if (f.group) { pendingGroup = f.group; return; }
+      if (f.only && !chips.some(f.only)) return; // 選んだ機種のどれにも関係ない行は出さない
+      const differs = chips.length > 1 && new Set(chips.map(c => JSON.stringify(f.cmp(c)))).size > 1;
+      if (differs) diffCount++;
+      if (state.diff && chips.length > 1 && !differs) return;
+      if (pendingGroup) {
+        rows.push('<tr><th class="grp" colspan="' + (chips.length + 1) + '">' + esc(pendingGroup) + '</th></tr>');
+        pendingGroup = null;
+      }
+      // 数値で比べられる項目：いちばん有利な値に色を付け、棒で相対的な大きさを示す
+      const nums = f.num ? chips.map(c => f.num(c)) : [];
+      const valid = nums.filter(v => !isUnknown(v));
+      const best = f.better && valid.length > 1 && new Set(valid).size > 1 ? (f.better === 'high' ? Math.max(...valid) : Math.min(...valid)) : null;
+      const maxNum = valid.length ? Math.max(...valid) : 0;
+      rows.push('<tr' + (differs ? ' class="diff"' : '') + '><td class="lbl">' + esc(f.label) + '</td>' + chips.map((c, k) => {
+        const n = f.num ? nums[k] : null;
+        const bar = f.num && !f.noBar && !isUnknown(n) && maxNum > 0 && chips.length > 1
+          ? '<div class="bar"><span style="width:' + Math.max(3, n / maxNum * 100).toFixed(0) + '%"></span></div>' : '';
+        return '<td' + (best !== null && n === best ? ' class="best"' : '') + '>' + f.html(c) + bar + '</td>';
+      }).join('') + '</tr>');
+    });
+    $('cmpBody').innerHTML = rows.join('');
+    $('cmpInfo').innerHTML = chips.length === 1
+      ? '<b>' + esc(chips[0].name) + '</b> の全項目を表示しています。もう1機種選ぶと違いを比べられます。'
+      : '<b>' + chips.map(c => esc(c.name)).join(' ／ ') + '</b> を比較中。違いのある項目は <b>' + diffCount + '件</b>です'
+        + (state.diff ? '（違う項目だけ表示中）。' : '。');
+  }
+
+  function renderSources() {
+    $('srcBody').innerHTML = CHIPS.map(c =>
+      '<tr><td class="cname"><span class="fam" style="background:' + FAMILIES[c.family].color + '"></span>' + esc(c.name) + '</td><td>'
+      + ((c.src || []).length
+        ? c.src.map(([t, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>').join('／')
+        : UNKNOWN)
+      + ((c.unverified || []).length ? '<span class="tsub">未確認の項目: ' + c.unverified.map(k => esc((FIELDS.find(f => f.key === k) || {}).label || k)).join('、') + '</span>' : '')
+      + '</td></tr>').join('');
+  }
+
+  function render() {
+    renderControls();
+    renderList();
+    renderCompare();
+    saveState();
+  }
+
+  // ===== パッケージの図 =====
+  // match: CHIPS の pkg からこの形を持つ機種を探す正規表現 / solder: はんだ付けのしやすさ（PKG_SOLDER の番号）
+  // sides: 足の出る辺の数（0 = 裏面全体）/ per: 図に描く1辺あたりの足の数 / lead: 足の形
+  const PKG_SOLDER = {
+    4: '◎ かんたん（穴に通してはんだ付け）',
+    3: '○ 表面実装の入門向き',
+    2: '△ 細かい。フラックスと細いこて先が要る',
+    1: '✕ 手はんだは難しい（電極が裏に隠れる）',
+    0: '✕ 手はんだ不可（専用の設備が要る）',
+  };
+  const PACKAGES = [
+    { name: 'DIP', read: 'ディップ', label: 'DIP8', sides: 2, per: 4, lead: 'tht', match: /DIP/i,
+      pitch: '2.54 mm', size: 'DIP8：約9×6mm ／ DIP28：約35×7mm', solder: 4, bread: '○ そのままさせる',
+      desc: '足を基板の穴に通す、昔ながらの形です。足の間隔がブレッドボードやユニバーサル基板の穴と同じなので、試作にいちばん向きます。大きいぶん、新しい高性能なマイコンにはほとんど用意されていません。' },
+    { name: 'SOP / SOIC', read: 'エスオーピー', label: 'SOP8', sides: 2, per: 4, lead: 'gull', match: /(^|[^TQS])SOP|SOIC/i,
+      pitch: '1.27 mm', size: 'SOP8：約5×4mm（足を含めた幅は約6mm）', solder: 3, bread: '× 変換基板が必要',
+      desc: '左右2辺から足が外に広がって出る、表面実装の基本形です。足の間隔が広めで目でも確認しやすく、表面実装のはんだ付けを始めるのに向いています。' },
+    { name: 'TSSOP / SSOP / QSOP', read: 'ティーエスエスオーピー', label: 'TSSOP20', sides: 2, per: 10, lead: 'gull', match: /TSSOP|QSOP|SSOP/i,
+      pitch: '0.65 mm（QSOPは0.635mm）', size: 'TSSOP20：約6.5×4.4mm', solder: 2, bread: '× 変換基板が必要',
+      desc: 'SOPを薄く・細かくした形です。足の間隔はSOPの約半分。隣の足とはんだがつながりやすいので、フラックスを使い、つながったら吸い取り線で取り除きます。' },
+    { name: 'LQFP / TQFP', read: 'キューエフピー', label: 'LQFP48', sides: 4, per: 12, lead: 'gull', match: /QFP/i,
+      pitch: '0.5 mm（TQFP32・44は0.8mm）', size: 'LQFP48：本体7×7mm ／ LQFP100：本体14×14mm', solder: 2, bread: '× 変換基板が必要',
+      desc: '4辺すべてから足が出る形で、ピン数の多いマイコンの定番です。足が外に見えているので、細かいわりに確認や手直しがしやすいのが利点です。' },
+    { name: 'QFN / DFN', read: 'キューエフエヌ', label: 'QFN20', sides: 4, per: 5, lead: 'none', match: /QFN|DFN/i,
+      pitch: '0.4〜0.5 mm', size: 'QFN20：3〜4mm角 ／ QFN32：5mm角 ／ QFN56：7mm角', solder: 1, bread: '× 変換基板が必要',
+      desc: '足がなく、裏面のふちに電極が並ぶ形です。とても小さく作れるので、無線マイコンや最近の機種はほとんどこの形。電極が下に隠れるため、ホットエアやリフローで付けるのが基本です。DFNは電極が2辺だけの仲間です。' },
+    { name: 'モジュール', read: '端面スルーホール', label: '', sides: 3, per: 7, lead: 'cast', match: /モジュール/,
+      pitch: '1.27〜1.5 mm', size: 'ESP32-WROOM-32E：18×25.5mm ／ ESP-WROOM-02D：18×20mm', solder: 3, bread: '× 変換基板か開発ボードで',
+      desc: 'マイコンのチップ・フラッシュ・水晶・アンテナを小さな基板にまとめ、金属のシールドをかぶせたものです。ふちに半円形の電極が並び、こて先を当てて手はんだできます。無線の調整と技適の認証が済んでいるので、無線つきマイコンはこの形で使うのが基本です。' },
+    { name: 'BGA / WLCSP', read: 'ビージーエー', label: 'WLCSP', sides: 0, per: 5, lead: 'ball', match: /BGA|WLCSP/i,
+      pitch: '0.35〜0.5 mm', size: '数mm角（中のチップとほぼ同じ大きさ）', solder: 0, bread: '× 使えない',
+      desc: '裏面いっぱいに球状の電極が並ぶ形です。いちばん小さくできますが、はんだ付けには専用の設備が必要で、基板も高精度なものが要ります。趣味の工作では、この形のチップが載ったモジュールを買います。' },
+  ];
+
+  // 形を説明する拡大図（縮尺は合わせていない）
+  function pkgCardSvg(p) {
+    const BODY = '#313244', EDGE = '#cdd6f4', PIN = '#f9e2af', PAD = '#fab387', MUTE = '#a6adc8';
+    const rect = (x, y, w, h, fill, stroke, sw, rx) => '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1)
+      + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '"' : '') + (rx ? ' rx="' + rx + '"' : '') + '/>';
+    const text = (x, y, str, fill, size, anchor) => '<text x="' + x + '" y="' + y + '" fill="' + fill + '" font-size="' + size + '"'
+      + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + str + '</text>';
+    let o = '';
+    // --- 上（または裏）から見た図 ---
+    if (p.lead === 'cast') {
+      // モジュール：左右と下のふちに半円形の電極、上に金属シールド、端にアンテナ
+      const x0 = 62, y0 = 22, bw = 116, bh = 98;
+      o += rect(x0, y0, bw, bh, '#1c2a1e', EDGE, 2, 2);
+      for (let k = 0; k < p.per; k++) {
+        const y = y0 + 34 + k * 9;
+        o += '<circle cx="' + x0 + '" cy="' + y + '" r="3.2" fill="' + PAD + '"/><circle cx="' + (x0 + bw) + '" cy="' + y + '" r="3.2" fill="' + PAD + '"/>';
+      }
+      for (let k = 0; k < 8; k++) o += '<circle cx="' + (x0 + 26.5 + k * 9) + '" cy="' + (y0 + bh) + '" r="3.2" fill="' + PAD + '"/>';
+      o += '<polyline points="' + [70, 44, 70, 30, 84, 30, 84, 42, 98, 42, 98, 30, 112, 30, 112, 42, 126, 42, 126, 30, 140, 30, 140, 42, 154, 42, 154, 30, 170, 30].join(',')
+        + '" fill="none" stroke="' + PIN + '" stroke-width="2"/>';
+      o += rect(x0 + 12, y0 + 30, bw - 24, bh - 40, '#585b70', EDGE, 1.5, 3);
+      o += text(120, y0 + 30 + (bh - 40) / 2 + 4, 'シールド', EDGE, 11, 'middle');
+      o += text(8, 14, '上から見た図', MUTE, 10) + text(184, 36, 'アンテナ', MUTE, 9);
+    } else if (p.sides === 2) {
+      const bw = p.per <= 4 ? 120 : 170, bh = p.lead === 'tht' ? 44 : 36, x0 = (240 - bw) / 2, y0 = 46;
+      const pw = p.per <= 4 ? 10 : 6, ext = 10, step = (bw - 24) / (p.per - 1);
+      for (let k = 0; k < p.per; k++) {
+        const x = x0 + 12 + k * step - pw / 2;
+        o += rect(x, y0 - ext, pw, ext, PIN) + rect(x, y0 + bh, pw, ext, PIN);
+      }
+      o += rect(x0, y0, bw, bh, BODY, EDGE, 2, 3);
+      o += '<path d="M ' + x0 + ' ' + (y0 + bh / 2 - 7) + ' a 7 7 0 0 1 0 14" fill="#11111b" stroke="' + EDGE + '" stroke-width="1.5"/>';
+      o += '<circle cx="' + (x0 + 16) + '" cy="' + (y0 + bh - 9) + '" r="3" fill="' + EDGE + '"/>';
+      o += text(120, y0 + bh / 2 + 4, p.label, EDGE, 12, 'middle');
+      o += text(8, 14, '上から見た図', MUTE, 10);
+    } else if (p.sides === 4) {
+      const none = p.lead === 'none', sz = none ? 88 : 78, x0 = (240 - sz) / 2, y0 = none ? 24 : 30;
+      const pw = p.per > 8 ? 3.5 : 7, len = 9, step = (sz - 22) / (p.per - 1);
+      const pins = inner => {
+        let q = '';
+        for (let k = 0; k < p.per; k++) {
+          const a = 11 + k * step - pw / 2;
+          const off = inner ? 2 : -len;           // 内側（QFNの電極）か外側（足）か
+          q += rect(x0 + a, y0 + off, pw, len, inner ? PAD : PIN)
+            + rect(x0 + a, y0 + sz - (inner ? len + 2 : 0), pw, len, inner ? PAD : PIN)
+            + rect(x0 + off, y0 + a, len, pw, inner ? PAD : PIN)
+            + rect(x0 + sz - (inner ? len + 2 : 0), y0 + a, len, pw, inner ? PAD : PIN);
+        }
+        return q;
+      };
+      if (none) {
+        o += rect(x0, y0, sz, sz, BODY, EDGE, 2, 2) + pins(true);
+        o += rect(x0 + sz * 0.29, y0 + sz * 0.29, sz * 0.42, sz * 0.42, PAD);
+        o += text(120, y0 + sz / 2 + 4, '放熱', '#11111b', 10, 'middle');
+        o += text(8, 14, '裏から見た図', MUTE, 10);
+      } else {
+        o += pins(false) + rect(x0, y0, sz, sz, BODY, EDGE, 2, 2);
+        o += '<circle cx="' + (x0 + 10) + '" cy="' + (y0 + sz - 10) + '" r="3" fill="' + EDGE + '"/>';
+        o += text(120, y0 + sz / 2 + 4, p.label, EDGE, 12, 'middle');
+        o += text(8, 14, '上から見た図', MUTE, 10);
+      }
+    } else {
+      const sz = 84, x0 = (240 - sz) / 2, y0 = 26, n = p.per, step = (sz - 20) / (n - 1);
+      o += rect(x0, y0, sz, sz, BODY, EDGE, 2, 2);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        o += '<circle cx="' + (x0 + 10 + i * step).toFixed(1) + '" cy="' + (y0 + 10 + j * step).toFixed(1) + '" r="4.5" fill="' + PAD + '"/>';
+      }
+      o += text(8, 14, '裏から見た図', MUTE, 10);
+    }
+    // --- 横から見た図（下の線が基板） ---
+    const by = 172;
+    o += text(8, 140, '横から見た図', MUTE, 10);
+    o += '<line x1="30" y1="' + by + '" x2="210" y2="' + by + '" stroke="#585b70" stroke-width="3"/>' + text(214, by + 4, '基板', MUTE, 10);
+    const line = pts => '<polyline points="' + pts + '" fill="none" stroke="' + PIN + '" stroke-width="3" stroke-linejoin="round"/>';
+    if (p.lead === 'cast') {
+      o += rect(66, 163, 108, 6, '#1c2a1e', EDGE, 1.5) + rect(80, 149, 70, 14, '#585b70', EDGE, 1.5, 2)
+        + '<polygon points="60,172 66,172 66,164" fill="' + PAD + '"/><polygon points="180,172 174,172 174,164" fill="' + PAD + '"/>';
+    } else if (p.lead === 'tht') {
+      o += line('84,156 78,156 78,186') + line('156,156 162,156 162,186') + rect(84, 146, 72, 18, BODY, EDGE, 2, 2);
+    } else if (p.lead === 'gull') {
+      o += line('86,158 76,158 72,169 62,169') + line('154,158 164,158 168,169 178,169') + rect(86, 150, 68, 16, BODY, EDGE, 2, 2);
+    } else if (p.lead === 'none') {
+      o += rect(78, 154, 84, 14, BODY, EDGE, 2, 2) + rect(81, 167, 12, 4, PAD) + rect(147, 167, 12, 4, PAD) + rect(105, 167, 30, 4, PAD);
+    } else {
+      o += rect(82, 150, 76, 12, BODY, EDGE, 2, 2);
+      for (let k = 0; k < 5; k++) o += '<circle cx="' + (92 + k * 14) + '" cy="166.5" r="4.5" fill="' + PAD + '"/>';
+    }
+    return '<svg viewBox="0 0 240 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(p.name) + 'の形">' + o + '</svg>';
+  }
+
+  // 同じ縮尺で並べる図。w,h = 足を含めた外形[mm]、lead = 足が本体から出ている長さ[mm]、per = 長辺（4辺型は1辺）の足の数
+  const SCALE_PX = 6;   // 1mm を何pxで描くか
+  const SCALE_ROWS = [
+    [
+      { name: '1円玉', size: '直径20mm', coin: 20 },
+      { name: 'DIP28', size: '35×7mm', w: 34.7, h: 8.2, lead: 0.6, per: 14, sides: 2 },
+      { name: 'DIP8', size: '9×6mm', w: 9.3, h: 7.6, lead: 0.6, per: 4, sides: 2 },
+      { name: 'SOP16', size: '10×4mm', w: 9.9, h: 6.0, lead: 1.05, per: 8, sides: 2 },
+      { name: 'SOP8', size: '5×4mm', w: 4.9, h: 6.0, lead: 1.05, per: 4, sides: 2 },
+      { name: 'ESP32-WROOM-32E', size: '18×25.5mm', w: 25.5, h: 18, module: true },
+    ],
+    [
+      { name: 'TSSOP20', size: '6.5×4.4mm', w: 6.5, h: 6.4, lead: 1.0, per: 10, sides: 2 },
+      { name: 'LQFP100', size: '14×14mm', w: 16, h: 16, lead: 1.0, per: 25, sides: 4 },
+      { name: 'LQFP48', size: '7×7mm', w: 9, h: 9, lead: 1.0, per: 12, sides: 4 },
+      { name: 'QFN56', size: '7×7mm', w: 7, h: 7, lead: 0, per: 14, sides: 4 },
+      { name: 'QFN32', size: '5×5mm', w: 5, h: 5, lead: 0, per: 8, sides: 4 },
+      { name: 'QFN20', size: '3×3mm', w: 3, h: 3, lead: 0, per: 5, sides: 4 },
+    ],
+  ];
+  function renderPackageScale() {
+    const BODY = '#313244', EDGE = '#cdd6f4', PIN = '#f9e2af', K = SCALE_PX, COL_MIN = 92, GAP = 14;
+    const bases = [150, 306];   // 各段で部品の下端をそろえる位置
+    let o = '', maxX = 0;
+    SCALE_ROWS.forEach((row, ri) => {
+      let x = 16;
+      row.forEach(it => {
+        const wpx = (it.coin || it.w) * K, hpx = (it.coin || it.h) * K;
+        const col = Math.max(wpx, COL_MIN), cx = x + col / 2, top = bases[ri] - hpx, left = cx - wpx / 2;
+        if (it.coin) {
+          o += '<circle cx="' + cx + '" cy="' + (top + hpx / 2) + '" r="' + hpx / 2 + '" fill="#45475a" stroke="#a6adc8" stroke-width="2"/>'
+            + '<text x="' + cx + '" y="' + (top + hpx / 2 + 8) + '" fill="#cdd6f4" font-size="24" font-weight="bold" text-anchor="middle">1</text>';
+        } else if (it.module) {
+          o += '<rect x="' + left.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + wpx.toFixed(1) + '" height="' + hpx.toFixed(1) + '" fill="#1c2a1e" stroke="' + EDGE + '" stroke-width="1.5" rx="2"/>'
+            + '<rect x="' + (left + wpx * 0.28).toFixed(1) + '" y="' + (top + 6).toFixed(1) + '" width="' + (wpx * 0.68).toFixed(1) + '" height="' + (hpx - 12).toFixed(1) + '" fill="#585b70" stroke="' + EDGE + '" stroke-width="1" rx="2"/>';
+        } else {
+          const ld = it.lead * K, tick = Math.max(1.2, (wpx - 2 * (it.sides === 4 ? ld : 0)) / it.per * 0.45);
+          const bx = left + (it.sides === 4 ? ld : 0), bw = wpx - (it.sides === 4 ? 2 * ld : 0), bh = hpx - 2 * ld, byy = top + ld;
+          if (ld > 0) {
+            for (let k = 0; k < it.per; k++) {
+              const px = bx + (k + 0.5) * bw / it.per - tick / 2;
+              o += '<rect x="' + px.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + tick.toFixed(1) + '" height="' + hpx.toFixed(1) + '" fill="' + PIN + '"/>';
+              if (it.sides === 4) {
+                const py = byy + (k + 0.5) * bh / it.per - tick / 2;
+                o += '<rect x="' + left.toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + wpx.toFixed(1) + '" height="' + tick.toFixed(1) + '" fill="' + PIN + '"/>';
+              }
+            }
+          }
+          o += '<rect x="' + bx.toFixed(1) + '" y="' + byy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + BODY + '" stroke="' + EDGE + '" stroke-width="1.5" rx="1.5"/>';
+        }
+        o += '<text x="' + cx + '" y="' + (bases[ri] + 17) + '" fill="#cdd6f4" font-size="12" font-weight="bold" text-anchor="middle">' + it.name + '</text>'
+          + '<text x="' + cx + '" y="' + (bases[ri] + 36) + '" fill="#a6adc8" font-size="11" text-anchor="middle">' + it.size + '</text>';
+        x += col + GAP;
+        maxX = Math.max(maxX, x);
+      });
+      if (ri === SCALE_ROWS.length - 1) {
+        // 10mm の物差し
+        const sx = x + 10, sy = bases[ri] - 4;
+        o += '<line x1="' + sx + '" y1="' + sy + '" x2="' + (sx + 10 * K) + '" y2="' + sy + '" stroke="#94e2d5" stroke-width="2"/>'
+          + '<line x1="' + sx + '" y1="' + (sy - 6) + '" x2="' + sx + '" y2="' + (sy + 6) + '" stroke="#94e2d5" stroke-width="2"/>'
+          + '<line x1="' + (sx + 10 * K) + '" y1="' + (sy - 6) + '" x2="' + (sx + 10 * K) + '" y2="' + (sy + 6) + '" stroke="#94e2d5" stroke-width="2"/>'
+          + '<text x="' + (sx + 5 * K) + '" y="' + (bases[ri] + 17) + '" fill="#94e2d5" font-size="12" font-weight="bold" text-anchor="middle">10 mm</text>';
+        maxX = Math.max(maxX, sx + 10 * K + 16);
+      }
+    });
+    const svg = $('pkgScale');
+    svg.setAttribute('viewBox', '0 0 ' + Math.ceil(maxX) + ' ' + (bases[bases.length - 1] + 48));
+    svg.innerHTML = o;
+  }
+  function renderPackages() {
+    $('pkgGrid').innerHTML = PACKAGES.map(p => {
+      const users = CHIPS.filter(c => p.match.test(c.pkg || '')).map(c => c.name);
+      return '<div class="pkg-card"><h3>' + esc(p.name) + '<small>' + esc(p.read) + '</small></h3>' + pkgCardSvg(p)
+        + '<div class="desc">' + esc(p.desc) + '</div><dl>'
+        + '<dt>足の間隔</dt><dd>' + esc(p.pitch) + '</dd>'
+        + '<dt>大きさ</dt><dd>' + esc(p.size) + '</dd>'
+        + '<dt>はんだ付け</dt><dd>' + esc(PKG_SOLDER[p.solder]) + '</dd>'
+        + '<dt>ブレッドボード</dt><dd>' + esc(p.bread) + '</dd>'
+        + '<dt>この形がある機種</dt><dd>' + (users.length ? users.map(esc).join('、') : '<span class="none">この表の機種にはありません</span>') + '</dd>'
+        + '</dl></div>';
+    }).join('');
+    renderPackageScale();
+  }
+
+  // ===== 操作 =====
+  const flashTimers = {};
+  function flash(id, html) {
+    $(id).innerHTML = html;
+    clearTimeout(flashTimers[id]);
+    flashTimers[id] = setTimeout(() => { $(id).innerHTML = ''; }, 4000);
+  }
+  function toggleSel(id) {
+    if (state.sel.includes(id)) {
+      state = { ...state, sel: state.sel.filter(x => x !== id) };
+    } else if (state.sel.length >= MAX_CMP) {
+      const msg = '比較は' + MAX_CMP + '機種までです。どれかを外してから選んでください。';
+      flash('cmpMsg', msg);
+      $('pickInfo').innerHTML += '<br><b style="color:#f9e2af;">' + msg + '</b>';
+      return;
+    } else {
+      state = { ...state, sel: [...state.sel, id] };
+    }
+    render();
+  }
+  const toggleIn = (arr, v) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);
+
+  document.addEventListener('click', e => {
+    const t = e.target;
+    // ページ内リンク：リンクとしては移動させず、自分でスクロールする（htmlpreviewの<base>があると別サイトへ飛んでしまうため）
+    const jump = t.closest('[data-jump]');
+    if (jump && $(jump.dataset.jump)) {
+      e.preventDefault();
+      $(jump.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const chip = t.closest('[data-chip]');
+    if (chip) { toggleSel(chip.dataset.chip); return; }
+    if (t.closest('[data-filterclear]')) { state = { ...state, f: [], sort: '', dir: 'asc' }; render(); return; }
+    const filter = t.closest('[data-filter]');
+    if (filter) { state = { ...state, f: toggleIn(state.f, filter.dataset.filter) }; render(); return; }
+    const remove = t.closest('[data-remove]');
+    if (remove) { toggleSel(remove.dataset.remove); return; }
+    const th = t.closest('#listHead th[data-sort]');
+    if (th) {
+      const key = th.dataset.sort;
+      state = state.sort === key
+        ? { ...state, dir: state.dir === 'asc' ? 'desc' : 'asc' }
+        : { ...state, sort: key, dir: 'asc' };
+      render();
+      return;
+    }
+    const tr = t.closest('#listBody tr[data-id]');
+    if (tr) { toggleSel(tr.dataset.id); return; }
+  });
+  $('btnDiffOnly').addEventListener('click', () => { state = { ...state, diff: !state.diff }; render(); });
+  $('btnCmpClear').addEventListener('click', () => { state = { ...state, sel: [] }; render(); });
+  $('btnResetAll').addEventListener('click', () => {
+    state = DEFAULT_STATE();
+    try { localStorage.removeItem(LS_KEY); } catch (_) {}
+    render();
+  });
+  // 「#」以降だけを書き換えて移動した場合はページが読み直されないので、ここで状態を取り込む
+  window.addEventListener('hashchange', () => {
+    const fromUrl = VIA_PREVIEW ? stateFromUrl() : null;
+    if (!fromUrl) return;
+    state = decodeState(fromUrl);
+    render();
+  });
+
+  $('chipCount').textContent = CHIPS.length;
+  renderSources();
+  renderPackages();
+  state = loadState();
+  render();
+})();
+</script>
+</body>
+</html>
